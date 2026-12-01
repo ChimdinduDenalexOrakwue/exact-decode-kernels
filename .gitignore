@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.DS_Store
+
+# Compiled Apple Metal artifacts (built on demand via metal_kernels/build_metal.sh)
+metal_kernels/shaders.air
+metal_kernels/shaders.metallib
+metal_kernels/libmetal_kernels.dylib

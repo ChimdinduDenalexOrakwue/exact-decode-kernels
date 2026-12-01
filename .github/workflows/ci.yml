@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python ${{ matrix.python-version }} (CPU reference, roofline & contracts)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv python install ${{ matrix.python-version }}
+      - name: Run pytest suite
+        run: uv run --isolated --no-project --python ${{ matrix.python-version }} --with-editable . --with pytest pytest -v tests/
+      - name: Run zero-trust verifier
+        run: uv run --isolated --no-project --python ${{ matrix.python-version }} --with-editable . python verify_kernels.py
+      - name: Build sdist/wheel & verify artifact generators (Python 3.12)
+        if: matrix.python-version == '3.12'
+        run: |
+          uv build
+          uv run --isolated --no-project --python 3.12 --with dist/*.whl python -c "
+          import inference_kernels as ik
+          b, f = ik.bytes_w4a16_swiglu_gemv(1, 4096, 14336, 128)
+          assert b == 62427136 and f == 234952704
+          print('wheel ok:', b, f)
+          "
+          uv run --isolated --no-project --python 3.12 --with-editable . python benchmarks/export_csv.py
+          uv run --isolated --no-project --python 3.12 --with-editable . python benchmarks/generate_roofline_report.py
+          uv run --isolated --no-project --python 3.12 --with-editable . python benchmarks/generate_figures.py
+          git diff --exit-code benchmarks/results/ docs/figures/
+
+  macos-metal:
+    name: macOS Apple Silicon (Metal 3.1 compile + C-ABI + CPU parity)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv python install 3.12
+      - name: Compile Metal 3.1 shaders & Objective-C++ runtime
+        run: |
+          xcodebuild -version
+          xcrun -sdk macosx metal --version
+          bash metal_kernels/build_metal.sh
+          test -f metal_kernels/shaders.metallib
+          test -f metal_kernels/libmetal_kernels.dylib
+          nm -gU metal_kernels/libmetal_kernels.dylib | grep -E '_metal_(init|rmsnorm_rope_kv_quant|gqa_decode_int8_kv|w4a16_swiglu_gemv|w4a16_gemv)'
+      - name: Run pytest & zero-trust verifier on macOS
+        run: |
+          uv run --isolated --no-project --python 3.12 --with-editable . --with pytest pytest -v tests/
+          uv run --isolated --no-project --python 3.12 --with-editable . python verify_kernels.py

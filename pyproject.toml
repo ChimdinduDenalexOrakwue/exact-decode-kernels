@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "exact-decode-kernels"
+version = "0.1.0"
+description = "Exact-parity fused LLM decode kernels hitting 100.3% STREAM on NVIDIA T4 (Triton) and 102.4% STREAM (394.8 GB/s) on Apple M4 Max (Metal 3.1)"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [
+    { name = "Chimdindu Denalex Orakwue" },
+]
+keywords = [
+    "llm-inference",
+    "triton",
+    "cuda",
+    "apple-metal",
+    "quantization",
+    "w4a16",
+    "int8-kv-cache",
+    "gqa",
+    "roofline",
+    "gpu-kernels",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: MacOS :: MacOS X",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+torch = ["torch>=2.1"]
+cuda = ["torch>=2.1", "triton>=2.1"]
+dev = ["pytest>=7.0"]
+
+[project.urls]
+Homepage = "https://github.com/ChimdinduDenalexOrakwue/exact-decode-kernels"
+Repository = "https://github.com/ChimdinduDenalexOrakwue/exact-decode-kernels"
+Issues = "https://github.com/ChimdinduDenalexOrakwue/exact-decode-kernels/issues"
+
+[tool.setuptools.packages.find]
+where = ["src", "."]
+include = ["inference_kernels*", "triton_kernels*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"
