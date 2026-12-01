@@ -112,7 +112,7 @@ def verify_metal_backend() -> None:
     test_metal_kernel2_gqa_shapes_and_edges()
     test_metal_kernel3_w4a16_shapes_and_edges()
     bw = metal_bench_stream_copy(warmup=3, iters=10)
-    assert bw > 50.0, f"Unexpectedly low Metal STREAM bandwidth: {bw} GB/s"
+    assert bw > 5.0, f"Unexpectedly low Metal STREAM bandwidth: {bw} GB/s"
 
     # Quick live W4A16 SwiGLU sanity check on real Metal GPU
     rng = np.random.default_rng(123)

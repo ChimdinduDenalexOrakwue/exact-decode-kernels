@@ -21,6 +21,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
+          cache-dependency-glob: pyproject.toml
       - run: uv python install ${{ matrix.python-version }}
       - name: Run pytest suite
         run: uv run --isolated --no-project --python ${{ matrix.python-version }} --with-editable . --with pytest pytest -v tests/
@@ -42,13 +43,14 @@ jobs:
           git diff --exit-code benchmarks/results/ docs/figures/
 
   macos-metal:
-    name: macOS Apple Silicon (Metal 3.1 compile + C-ABI + CPU parity)
+    name: macOS Apple Silicon (Metal 3.1 compile + live 24/24 GPU parity)
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
+          cache-dependency-glob: pyproject.toml
       - run: uv python install 3.12
       - name: Compile Metal 3.1 shaders & Objective-C++ runtime
         run: |
