@@ -164,5 +164,5 @@
   <text x="388.0" y="558" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#14181F">RMSNorm+RoPE+KV (K1)</text>
   <rect x="560.0" y="550" width="11" height="9" rx="1.5" fill="#B8C0CC"/>
   <text x="576.0" y="558" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#14181F">Strongest FP16 Baseline (cuBLAS / SDPA / MPS)</text>
-  <text x="32" y="582" font-family="'IBM Plex Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#555E6B">Source: benchmarks/results/{nvidia_cuda_triton,apple_m4_max_metal}.json · Exact FP64 parity verified (W4A16 B=1 max err 0.00e+00; GQA &lt;= 4.88e-04)</text>
+  <text x="32" y="582" font-family="'IBM Plex Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#555E6B">Source: benchmarks/results/{nvidia_cuda_triton,apple_m4_max_metal}.json · FP64-reference-verified (W4A16 B=1 max err 0.00e+00; GQA &lt;= 4.88e-04)</text>
 </svg>

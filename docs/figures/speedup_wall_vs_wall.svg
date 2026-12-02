@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 690" width="1200" height="690" role="img" aria-label="Cold-cache exact-parity decode speedups on NVIDIA Tesla T4 and Apple M4 Max Metal 3.1">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 690" width="1200" height="690" role="img" aria-label="Cold-cache FP64-verified decode speedups on NVIDIA Tesla T4 and Apple M4 Max Metal 3.1">
   <rect x="0.5" y="0.5" width="1199" height="689" rx="6" fill="#F7F6F2" stroke="#DFDDD5" stroke-width="1"/>
-  <text x="32" y="34" font-family="'IBM Plex Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="1.2" fill="#2457C5">EXACT-PARITY COLD-CACHE SPEEDUPS · ZERO-COPY enable_gqa=True BASELINES</text>
+  <text x="32" y="34" font-family="'IBM Plex Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="1.2" fill="#2457C5">FP64-VERIFIED COLD-CACHE SPEEDUPS · ZERO-COPY enable_gqa=True BASELINES</text>
   <text x="32" y="64" font-family="Newsreader, Georgia, 'Times New Roman', serif" font-size="25" font-weight="600" fill="#14181F">3.09×–10.90× on NVIDIA T4 and 1.50×–21.11× Wall-vs-Wall on M4 Max</text>
   <text x="32" y="86" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#555E6B">Apples-to-apples median latency ratios against strongest compiled/FP16 baselines (128 MiB L2/SLC cache flush every iteration)</text>
   <line x1="32" y1="100" x2="1168" y2="100" stroke="#DFDDD5" stroke-width="1"/>
@@ -94,7 +94,7 @@
   <rect x="218.0" y="568.0" width="22.1" height="13.0" rx="2" fill="#16735B"/>
   <text x="246.1" y="578.1" font-family="'IBM Plex Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.8" font-weight="700" fill="#14181F">1.30×</text>
   <text x="576.0" y="577.7" text-anchor="end" font-family="'IBM Plex Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#76808E">0.020 vs 0.026 ms</text>
-  <text x="48" y="630" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.8" fill="#555E6B">SM75 B=4/16 W4A16 fallback is compute-bound vs cuBLAS HMMA (0.69×/0.19×); SM80+ uses Tensor Cores.</text>
+  <text x="48" y="630" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.8" fill="#555E6B">SM75 B=4/16 fallback is compute-bound vs cuBLAS Tensor Cores (0.69×/0.19×); SM80+ uses Tensor Cores.</text>
   <rect x="608" y="114" width="560" height="530" rx="4" fill="#FFFFFF" stroke="#DFDDD5" stroke-width="1"/>
   <text x="626" y="142" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#14181F">Apple M4 Max · Metal 3.1 (Wall-vs-Wall)</text>
   <text x="626" y="159" font-family="'IBM Plex Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#555E6B">End-to-end host-synced Wall vs PyTorch 2.7.1 MPS Wall</text>

@@ -384,7 +384,7 @@ def build_roofline_svg(cuda: Dict[str, Any], metal: Dict[str, Any]) -> str:
         )
 
     parts.append(
-        f'  <text x="32" y="582" font-family="{FONT_MONO}" font-size="10" fill="{MUTED}">{esc("Source: benchmarks/results/{nvidia_cuda_triton,apple_m4_max_metal}.json · Exact FP64 parity verified (W4A16 B=1 max err 0.00e+00; GQA <= 4.88e-04)")}</text>'
+        f'  <text x="32" y="582" font-family="{FONT_MONO}" font-size="10" fill="{MUTED}">{esc("Source: benchmarks/results/{nvidia_cuda_triton,apple_m4_max_metal}.json · FP64-reference-verified (W4A16 B=1 max err 0.00e+00; GQA <= 4.88e-04)")}</text>'
     )
     parts.append("</svg>\n")
     svg = "\n".join(parts)
@@ -472,9 +472,9 @@ def build_speedup_svg(cuda: Dict[str, Any], metal: Dict[str, Any]) -> str:
     ]
 
     parts: List[str] = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Cold-cache exact-parity decode speedups on NVIDIA Tesla T4 and Apple M4 Max Metal 3.1">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Cold-cache FP64-verified decode speedups on NVIDIA Tesla T4 and Apple M4 Max Metal 3.1">',
         f'  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="6" fill="{PAPER}" stroke="{HAIRLINE}" stroke-width="1"/>',
-        f'  <text x="32" y="34" font-family="{FONT_MONO}" font-size="11" font-weight="600" letter-spacing="1.2" fill="{COBALT}">{esc("EXACT-PARITY COLD-CACHE SPEEDUPS · ZERO-COPY enable_gqa=True BASELINES")}</text>',
+        f'  <text x="32" y="34" font-family="{FONT_MONO}" font-size="11" font-weight="600" letter-spacing="1.2" fill="{COBALT}">{esc("FP64-VERIFIED COLD-CACHE SPEEDUPS · ZERO-COPY enable_gqa=True BASELINES")}</text>',
         f'  <text x="32" y="64" font-family="{FONT_SERIF}" font-size="25" font-weight="600" fill="{INK}">{esc("3.09×–10.90× on NVIDIA T4 and 1.50×–21.11× Wall-vs-Wall on M4 Max")}</text>',
         f'  <text x="32" y="86" font-family="{FONT_SANS}" font-size="13" fill="{MUTED}">{esc("Apples-to-apples median latency ratios against strongest compiled/FP16 baselines (128 MiB L2/SLC cache flush every iteration)")}</text>',
         f'  <line x1="32" y1="100" x2="{W - 32}" y2="100" stroke="{HAIRLINE}" stroke-width="1"/>',
@@ -629,7 +629,7 @@ def build_speedup_svg(cuda: Dict[str, Any], metal: Dict[str, Any]) -> str:
         groups=t4_groups,
         max_x=12.0,
         ticks=[0, 3, 6, 9, 12],
-        caveat="SM75 B=4/16 W4A16 fallback is compute-bound vs cuBLAS HMMA (0.69×/0.19×); SM80+ uses Tensor Cores.",
+        caveat="SM75 B=4/16 fallback is compute-bound vs cuBLAS Tensor Cores (0.69×/0.19×); SM80+ uses Tensor Cores.",
     )
     render_speedup_panel(
         px=608,

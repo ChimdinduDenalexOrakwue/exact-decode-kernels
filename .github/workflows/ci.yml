@@ -25,7 +25,7 @@ jobs:
       - run: uv python install ${{ matrix.python-version }}
       - name: Run pytest suite
         run: uv run --isolated --no-project --python ${{ matrix.python-version }} --with-editable . --with pytest pytest -v tests/
-      - name: Run zero-trust verifier
+      - name: Run standalone independent verifier
         run: uv run --isolated --no-project --python ${{ matrix.python-version }} --with-editable . python verify_kernels.py
       - name: Build sdist/wheel & verify artifact generators (Python 3.12)
         if: matrix.python-version == '3.12'
@@ -60,7 +60,7 @@ jobs:
           test -f metal_kernels/shaders.metallib
           test -f metal_kernels/libmetal_kernels.dylib
           nm -gU metal_kernels/libmetal_kernels.dylib | grep -E '_metal_(init|rmsnorm_rope_kv_quant|gqa_decode_int8_kv|w4a16_swiglu_gemv|w4a16_gemv)'
-      - name: Run pytest & zero-trust verifier on macOS
+      - name: Run pytest & standalone independent verifier on macOS
         run: |
           uv run --isolated --no-project --python 3.12 --with-editable . --with pytest pytest -v tests/
           uv run --isolated --no-project --python 3.12 --with-editable . python verify_kernels.py

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Standalone zero-trust verifier for exact-decode-kernels (Triton/CUDA & Apple Metal).
+"""Standalone independent verifier for exact-decode-kernels (Triton/CUDA & Apple Metal).
 
 Executes:
 1. Reference math invariants & W4A16 pack/dequant roundtrip checks (CPU).
@@ -263,7 +263,7 @@ def verify_privacy_hygiene() -> None:
 
 
 def main() -> int:
-    print("=== exact-decode-kernels Zero-Trust Verification ===")
+    print("=== exact-decode-kernels Standalone Verification ===")
     verify_cpu_reference_invariants()
     verify_metal_backend()
     verify_triton_backend()
