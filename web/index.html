@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="google-site-verification" content="U-E8xKVDxbhBj_RisvpPZyOuj7DyT2pfe4CWHTujunQ" />
+    <title>Exact Decode Kernels — Triton &amp; Metal LLM Roofline Workbench</title>
+    <meta
+      name="description"
+      content="Three fused Triton/CUDA and Apple Metal 3.1 kernels for LLM decoding: 242.8 GB/s (100.3% STREAM copy) on Tesla T4, 394.8 GB/s (102.4% STREAM copy) on Apple M4 Max, and 24/24 FP64 parity shapes."
+    />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <link rel="canonical" href="https://exact-decode-kernels.pages.dev/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Exact Decode Kernels" />
+    <meta property="og:url" content="https://exact-decode-kernels.pages.dev/" />
+    <meta property="og:title" content="Exact Decode Kernels — Triton &amp; Metal LLM Roofline Workbench" />
+    <meta
+      property="og:description"
+      content="Fused RMSNorm+RoPE+INT8 KV scatter, Split-KV INT8 GQA decode, and W4A16 SwiGLU GEMV benchmarked on NVIDIA Tesla T4 and Apple M4 Max against FP64 references across 24 shapes."
+    />
+    <meta property="og:image" content="https://exact-decode-kernels.pages.dev/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Exact Decode Kernels hardware roofline workbench comparing Triton and Metal fused LLM kernels against empirical STREAM copy bandwidth on Tesla T4 and Apple M4 Max."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Exact Decode Kernels — Triton &amp; Metal LLM Roofline Workbench" />
+    <meta
+      name="twitter:description"
+      content="Hardware roofline, DRAM traffic fusion, and 24/24 FP64 parity matrix for fused Triton/CUDA and Metal 3.1 LLM decode kernels."
+    />
+    <meta name="twitter:image" content="https://exact-decode-kernels.pages.dev/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="Exact Decode Kernels hardware roofline workbench comparing Triton and Metal fused LLM kernels against empirical STREAM copy bandwidth on Tesla T4 and Apple M4 Max."
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://exact-decode-kernels.pages.dev/#website",
+            "url": "https://exact-decode-kernels.pages.dev/",
+            "name": "Exact Decode Kernels — Triton & Metal LLM Roofline Workbench",
+            "description": "Hardware roofline, memory-traffic fusion, and 24-shape FP64 parity workbench for fused Triton/CUDA and Apple Metal 3.1 LLM decode kernels.",
+            "inLanguage": "en",
+            "author": {
+              "@id": "https://orcid.org/0009-0003-9851-042X"
+            }
+          },
+          {
+            "@type": ["WebApplication", "SoftwareApplication"],
+            "@id": "https://exact-decode-kernels.pages.dev/#app",
+            "name": "Exact Decode Kernels",
+            "url": "https://exact-decode-kernels.pages.dev/",
+            "applicationCategory": "ScientificApplication",
+            "operatingSystem": "Any",
+            "description": "Interactive hardware roofline and FP64 parity workbench for three fused LLM decode kernels (RMSNorm+RoPE+INT8 KV scatter, Split-KV INT8 GQA decode, W4A16 SwiGLU GEMV) reaching 242.8 GB/s (100.3% STREAM copy) on NVIDIA Tesla T4 and 394.8 GB/s (102.4% STREAM copy) on Apple M4 Max across 24 verified edge-case tensor shapes.",
+            "image": "https://exact-decode-kernels.pages.dev/og-image.png",
+            "license": "https://opensource.org/licenses/MIT",
+            "codeRepository": "https://github.com/ChimdinduDenalexOrakwue/exact-decode-kernels",
+            "author": {
+              "@id": "https://orcid.org/0009-0003-9851-042X"
+            }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://orcid.org/0009-0003-9851-042X",
+            "name": "Chimdindu Denalex Orakwue",
+            "sameAs": "https://orcid.org/0009-0003-9851-042X",
+            "url": "https://denalex-computational-science.pages.dev/"
+          }
+        ]
+      }
+    </script>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='none'%3E%3Crect width='44' height='44' rx='4' fill='%2314181F'/%3E%3Cpath d='M8 31L22 13H36' stroke='%23FAF9F6' stroke-width='2' stroke-linecap='square'/%3E%3Cpath d='M8 34L24 16H36' stroke='%234EC39F' stroke-width='1.8' stroke-dasharray='3 2'/%3E%3Crect x='20.2' y='14.2' width='4.4' height='4.4' fill='%234EC39F'/%3E%3Ccircle cx='22.4' cy='28' r='2.4' fill='%2314181F' stroke='%23E87158' stroke-width='1.7'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root">
+      <main style="max-width:760px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;line-height:1.6;color:#14181f">
+        <h1>Exact GPU Decode Kernels</h1>
+        <p>
+          Three fused Triton/CUDA and Apple Metal 3.1 kernels for memory-bandwidth-bound LLM
+          decoding: RMSNorm + NeoX RoPE + INT8 KV scatter, Split-KV INT8 GQA decode attention, and
+          W4A16 groupwise INT4 SwiGLU GEMV.
+        </p>
+        <ul>
+          <li>NVIDIA Tesla T4 (SM75, Triton 3.8): 242.8 GB/s achieved on Llama3-8B W4A16 MLP B=1 (100.3% of 242.1 GB/s empirical STREAM copy; 75.9% of 320.0 GB/s peak; 92.72x vs PyTorch eager).</li>
+          <li>Apple M4 Max (40-core GPU, Metal 3.1): 394.8 GB/s achieved on Llama3-70B W4A16 MLP B=1 (102.4% of 385.5 GB/s empirical STREAM copy; 72.3% of 546.0 GB/s peak; 260.63x wall vs PyTorch MPS eager).</li>
+          <li>Numerical parity: 24/24 edge-case tensor shapes verified against exact FP64 references on both Metal and Triton with 0 NaN/Inf.</li>
+          <li>Cold-cache methodology: 128 MiB L2 (CUDA) and 128 MiB SLC (Metal) cache flush before every timed iteration.</li>
+        </ul>
+        <nav aria-label="Related resources">
+          <a href="https://denalex-computational-science.pages.dev/">Research Hub</a> ·
+          <a href="https://github.com/ChimdinduDenalexOrakwue/exact-decode-kernels">GitHub Repository</a> ·
+          <a href="https://orcid.org/0009-0003-9851-042X">ORCID 0009-0003-9851-042X</a>
+        </nav>
+      </main>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

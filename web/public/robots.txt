@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://exact-decode-kernels.pages.dev/sitemap.xml

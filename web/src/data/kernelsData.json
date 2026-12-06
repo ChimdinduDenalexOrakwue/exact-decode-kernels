@@ -1,0 +1,1861 @@
+{
+  "summary": {
+    "kernelCount": 3,
+    "parityCaseCount": 24,
+    "parityBreakdown": {
+      "k1": 7,
+      "k2": 9,
+      "k3": 8
+    },
+    "t4PeakGbS": 242.78,
+    "t4PeakPctStream": 100.27,
+    "t4StreamCopyGbS": 242.13,
+    "m4PeakGbS": 394.82,
+    "m4PeakPctStream": 102.42,
+    "m4StreamCopyGbS": 385.5
+  },
+  "hardware": {
+    "t4": {
+      "id": "t4",
+      "shortName": "NVIDIA Tesla T4",
+      "backendLabel": "Triton 3.8 / CUDA 13.0",
+      "archTag": "SM75 · 40 SMs · 14.56 GB VRAM",
+      "memoryKind": "GDDR6",
+      "stack": "Driver 580.82.07 · CUDA 13.0 · PyTorch 2.14.1+cu130 · Triton 3.8.0",
+      "theoreticalPeakBwGbS": 320,
+      "empiricalStreamCopyBwGbS": 242.13,
+      "peakFp16Tflops": 65,
+      "cacheFlushMib": 128,
+      "cacheLabel": "L2",
+      "l2OrSlcMb": 4,
+      "bestWorkloadId": "t4-k3-1",
+      "bestAchievedGbS": 242.78,
+      "bestPctStreamBw": 100.27,
+      "bestPctPeakBw": 75.87,
+      "workloads": [
+        {
+          "id": "t4-k3-1",
+          "kernelId": "k3",
+          "label": "Llama3-8B MLP B=1",
+          "shapeText": "B=1 · K=4096 · N=14336 · G=128",
+          "params": {
+            "B": 1,
+            "K": 4096,
+            "N": 14336,
+            "G": 128
+          },
+          "bytes": 62427136,
+          "flops": 234952704,
+          "arithmeticIntensity": 3.764,
+          "fused": {
+            "medianMs": 0.25714,
+            "p95Ms": 0.29334,
+            "achievedGbS": 242.78,
+            "achievedTflops": 0.9137,
+            "pctPeakBw": 75.87,
+            "pctStreamBw": 100.27
+          },
+          "baselines": [
+            {
+              "id": "w4a16_eager",
+              "name": "W4A16 Eager",
+              "medianMs": 23.84141,
+              "achievedGbS": 2.62,
+              "achievedTflops": 0.0099,
+              "speedup": 92.72
+            },
+            {
+              "id": "compile",
+              "name": "torch.compile",
+              "medianMs": 1.79678,
+              "achievedGbS": 34.74,
+              "achievedTflops": 0.1308,
+              "speedup": 6.99
+            },
+            {
+              "id": "cublas_fp16",
+              "name": "cuBLAS FP16",
+              "medianMs": 0.95838,
+              "achievedGbS": 65.14,
+              "achievedTflops": 0.2452,
+              "speedup": 3.73
+            }
+          ],
+          "primarySpeedupLabel": "vs Eager",
+          "primarySpeedup": 92.72,
+          "secondarySpeedupLabel": "vs FP16",
+          "secondarySpeedup": 3.73,
+          "parityMaxErr": 0
+        },
+        {
+          "id": "t4-k3-2",
+          "kernelId": "k3",
+          "label": "Llama3-8B MLP B=4",
+          "shapeText": "B=4 · K=4096 · N=14336 · G=128",
+          "params": {
+            "B": 4,
+            "K": 4096,
+            "N": 14336,
+            "G": 128
+          },
+          "bytes": 62537728,
+          "flops": 939810816,
+          "arithmeticIntensity": 15.028,
+          "fused": {
+            "medianMs": 1.64442,
+            "p95Ms": 1.64996,
+            "achievedGbS": 38.03,
+            "achievedTflops": 0.5715,
+            "pctPeakBw": 11.88,
+            "pctStreamBw": 15.71
+          },
+          "baselines": [
+            {
+              "id": "w4a16_eager",
+              "name": "W4A16 Eager",
+              "medianMs": 23.5776,
+              "achievedGbS": 2.65,
+              "achievedTflops": 0.0399,
+              "speedup": 14.34
+            },
+            {
+              "id": "compile",
+              "name": "torch.compile",
+              "medianMs": 3.62698,
+              "achievedGbS": 17.24,
+              "achievedTflops": 0.2591,
+              "speedup": 2.21
+            },
+            {
+              "id": "cublas_fp16",
+              "name": "cuBLAS FP16",
+              "medianMs": 1.13373,
+              "achievedGbS": 55.16,
+              "achievedTflops": 0.829,
+              "speedup": 0.69
+            }
+          ],
+          "primarySpeedupLabel": "vs Eager",
+          "primarySpeedup": 14.34,
+          "secondarySpeedupLabel": "vs FP16",
+          "secondarySpeedup": 0.69,
+          "parityMaxErr": 0
+        },
+        {
+          "id": "t4-k3-3",
+          "kernelId": "k3",
+          "label": "Llama3-8B MLP B=16",
+          "shapeText": "B=16 · K=4096 · N=14336 · G=128",
+          "params": {
+            "B": 16,
+            "K": 4096,
+            "N": 14336,
+            "G": 128
+          },
+          "bytes": 62980096,
+          "flops": 3759243264,
+          "arithmeticIntensity": 59.689,
+          "fused": {
+            "medianMs": 6.8756,
+            "p95Ms": 7.16055,
+            "achievedGbS": 9.16,
+            "achievedTflops": 0.5468,
+            "pctPeakBw": 2.86,
+            "pctStreamBw": 3.78
+          },
+          "baselines": [
+            {
+              "id": "w4a16_eager",
+              "name": "W4A16 Eager",
+              "medianMs": 23.6108,
+              "achievedGbS": 2.67,
+              "achievedTflops": 0.1592,
+              "speedup": 3.43
+            },
+            {
+              "id": "compile",
+              "name": "torch.compile",
+              "medianMs": 3.71917,
+              "achievedGbS": 16.93,
+              "achievedTflops": 1.0108,
+              "speedup": 0.54
+            },
+            {
+              "id": "cublas_fp16",
+              "name": "cuBLAS FP16",
+              "medianMs": 1.33277,
+              "achievedGbS": 47.26,
+              "achievedTflops": 2.8206,
+              "speedup": 0.19
+            }
+          ],
+          "primarySpeedupLabel": "vs Eager",
+          "primarySpeedup": 3.43,
+          "secondarySpeedupLabel": "vs FP16",
+          "secondarySpeedup": 0.19,
+          "parityMaxErr": 0
+        },
+        {
+          "id": "t4-k3-4",
+          "kernelId": "k3",
+          "label": "Llama3-70B MLP B=1",
+          "shapeText": "B=1 · K=8192 · N=28672 · G=128",
+          "params": {
+            "B": 1,
+            "K": 8192,
+            "N": 28672,
+            "G": 128
+          },
+          "bytes": 249634816,
+          "flops": 939667456,
+          "arithmeticIntensity": 3.764,
+          "fused": {
+            "medianMs": 2.09494,
+            "p95Ms": 2.36015,
+            "achievedGbS": 119.16,
+            "achievedTflops": 0.4485,
+            "pctPeakBw": 37.24,
+            "pctStreamBw": 49.21
+          },
+          "baselines": [
+            {
+              "id": "w4a16_eager",
+              "name": "W4A16 Eager",
+              "medianMs": 96.40819,
+              "achievedGbS": 2.59,
+              "achievedTflops": 0.0097,
+              "speedup": 46.02
+            },
+            {
+              "id": "compile",
+              "name": "torch.compile",
+              "medianMs": 8.64496,
+              "achievedGbS": 28.88,
+              "achievedTflops": 0.1087,
+              "speedup": 4.13
+            },
+            {
+              "id": "cublas_fp16",
+              "name": "cuBLAS FP16",
+              "medianMs": 12.41157,
+              "achievedGbS": 20.11,
+              "achievedTflops": 0.0757,
+              "speedup": 5.92
+            }
+          ],
+          "primarySpeedupLabel": "vs Eager",
+          "primarySpeedup": 46.02,
+          "secondarySpeedupLabel": "vs FP16",
+          "secondarySpeedup": 5.92,
+          "parityMaxErr": 0
+        },
+        {
+          "id": "t4-k3-5",
+          "kernelId": "k3",
+          "label": "Qwen3-32B MLP B=1",
+          "shapeText": "B=1 · K=5120 · N=25600 · G=128",
+          "params": {
+            "B": 1,
+            "K": 5120,
+            "N": 25600,
+            "G": 128
+          },
+          "bytes": 139325440,
+          "flops": 524416000,
+          "arithmeticIntensity": 3.764,
+          "fused": {
+            "medianMs": 0.65354,
+            "p95Ms": 0.93081,
+            "achievedGbS": 213.19,
+            "achievedTflops": 0.8024,
+            "pctPeakBw": 66.62,
+            "pctStreamBw": 88.05
+          },
+          "baselines": [
+            {
+              "id": "w4a16_eager",
+              "name": "W4A16 Eager",
+              "medianMs": 51.91416,
+              "achievedGbS": 2.68,
+              "achievedTflops": 0.0101,
+              "speedup": 79.44
+            },
+            {
+              "id": "compile",
+              "name": "torch.compile",
+              "medianMs": 4.51451,
+              "achievedGbS": 30.86,
+              "achievedTflops": 0.1162,
+              "speedup": 6.91
+            },
+            {
+              "id": "cublas_fp16",
+              "name": "cuBLAS FP16",
+              "medianMs": 7.12309,
+              "achievedGbS": 19.56,
+              "achievedTflops": 0.0736,
+              "speedup": 10.9
+            }
+          ],
+          "primarySpeedupLabel": "vs Eager",
+          "primarySpeedup": 79.44,
+          "secondarySpeedupLabel": "vs FP16",
+          "secondarySpeedup": 10.9,
+          "parityMaxErr": 0
+        },
+        {
+          "id": "t4-k2-1",
+          "kernelId": "k2",
+          "label": "Llama3-8B B=1 S=4096",
+          "shapeText": "B=1 · H=32:8 · S=4096 · D=128",
+          "params": {
+            "B": 1,
+            "H_q": 32,
+            "H_kv": 8,
+            "S": 4096,
+            "D": 128
+          },
+          "bytes": 8667136,
+          "flops": 67108864,
+          "arithmeticIntensity": 7.743,
+          "fused": {
+            "medianMs": 0.10035,
+            "p95Ms": 0.10154,
+            "achievedGbS": 86.37,
+            "achievedTflops": 0.6687,
+            "pctPeakBw": 26.99,
+            "pctStreamBw": 35.67
+          },
+          "baselines": [
+            {
+              "id": "int8_sdpa",
+              "name": "INT8 + SDPA",
+              "medianMs": 0.70712,
+              "achievedGbS": 12.26,
+              "achievedTflops": 0.0949,
+              "speedup": 7.05
+            },
+            {
+              "id": "compile",
+              "name": "torch.compile",
+              "medianMs": 0.66533,
+              "achievedGbS": 13.03,
+              "achievedTflops": 0.1009,
+              "speedup": 6.63
+            },
+            {
+              "id": "fp16_sdpa",
+              "name": "FP16 SDPA",
+              "medianMs": 0.33307,
+              "achievedGbS": 26.02,
+              "achievedTflops": 0.2015,
+              "speedup": 3.32
+            }
+          ],
+          "primarySpeedupLabel": "vs INT8+SDPA",
+          "primarySpeedup": 7.05,
+          "secondarySpeedupLabel": "vs FP16 SDPA",
+          "secondarySpeedup": 3.32,
+          "parityMaxErr": 0.000122
+        },
+        {
+          "id": "t4-k2-2",
+          "kernelId": "k2",
+          "label": "Llama3-8B B=1 S=16384",
+          "shapeText": "B=1 · H=32:8 · S=16384 · D=128",
+          "params": {
+            "B": 1,
+            "H_q": 32,
+            "H_kv": 8,
+            "S": 16384,
+            "D": 128
+          },
+          "bytes": 34619392,
+          "flops": 268435456,
+          "arithmeticIntensity": 7.754,
+          "fused": {
+            "medianMs": 0.27083,
+            "p95Ms": 0.40343,
+            "achievedGbS": 127.83,
+            "achievedTflops": 0.9912,
+            "pctPeakBw": 39.95,
+            "pctStreamBw": 52.79
+          },
+          "baselines": [
+            {
+              "id": "int8_sdpa",
+              "name": "INT8 + SDPA",
+              "medianMs": 2.83962,
+              "achievedGbS": 12.19,
+              "achievedTflops": 0.0945,
+              "speedup": 10.48
+            },
+            {
+              "id": "compile",
+              "name": "torch.compile",
+              "medianMs": 1.92888,
+              "achievedGbS": 17.95,
+              "achievedTflops": 0.1392,
+              "speedup": 7.12
+            },
+            {
+              "id": "fp16_sdpa",
+              "name": "FP16 SDPA",
+              "medianMs": 1.14859,
+              "achievedGbS": 30.14,
+              "achievedTflops": 0.2337,
+              "speedup": 4.24
+            }
+          ],
+          "primarySpeedupLabel": "vs INT8+SDPA",
+          "primarySpeedup": 10.48,
+          "secondarySpeedupLabel": "vs FP16 SDPA",
+          "secondarySpeedup": 4.24,
+          "parityMaxErr": 0.000244
+        },
+        {
+          "id": "t4-k2-3",
+          "kernelId": "k2",
+          "label": "Llama3-70B B=1 S=8192 (8:1)",
+          "shapeText": "B=1 · H=64:8 · S=8192 · D=128",
+          "params": {
+            "B": 1,
+            "H_q": 64,
+            "H_kv": 8,
+            "S": 8192,
+            "D": 128
+          },
+          "bytes": 17334272,
+          "flops": 268435456,
+          "arithmeticIntensity": 15.486,
+          "fused": {
+            "medianMs": 0.25293,
+            "p95Ms": 0.35649,
+            "achievedGbS": 68.53,
+            "achievedTflops": 1.0613,
+            "pctPeakBw": 21.42,
+            "pctStreamBw": 28.31
+          },
+          "baselines": [
+            {
+              "id": "int8_sdpa",
+              "name": "INT8 + SDPA",
+              "medianMs": 1.66506,
+              "achievedGbS": 10.41,
+              "achievedTflops": 0.1612,
+              "speedup": 6.58
+            },
+            {
+              "id": "compile",
+              "name": "torch.compile",
+              "medianMs": 1.20666,
+              "achievedGbS": 14.37,
+              "achievedTflops": 0.2225,
+              "speedup": 4.77
+            },
+            {
+              "id": "fp16_sdpa",
+              "name": "FP16 SDPA",
+              "medianMs": 0.78626,
+              "achievedGbS": 22.05,
+              "achievedTflops": 0.3414,
+              "speedup": 3.11
+            }
+          ],
+          "primarySpeedupLabel": "vs INT8+SDPA",
+          "primarySpeedup": 6.58,
+          "secondarySpeedupLabel": "vs FP16 SDPA",
+          "secondarySpeedup": 3.11,
+          "parityMaxErr": 0.000244
+        },
+        {
+          "id": "t4-k2-4",
+          "kernelId": "k2",
+          "label": "Llama3-8B B=8 S=4096",
+          "shapeText": "B=8 · H=32:8 · S=4096 · D=128",
+          "params": {
+            "B": 8,
+            "H_q": 32,
+            "H_kv": 8,
+            "S": 4096,
+            "D": 128
+          },
+          "bytes": 69337088,
+          "flops": 536870912,
+          "arithmeticIntensity": 7.743,
+          "fused": {
+            "medianMs": 0.57339,
+            "p95Ms": 0.71264,
+            "achievedGbS": 120.92,
+            "achievedTflops": 0.9363,
+            "pctPeakBw": 37.79,
+            "pctStreamBw": 49.94
+          },
+          "baselines": [
+            {
+              "id": "int8_sdpa",
+              "name": "INT8 + SDPA",
+              "medianMs": 5.27939,
+              "achievedGbS": 13.13,
+              "achievedTflops": 0.1017,
+              "speedup": 9.21
+            },
+            {
+              "id": "compile",
+              "name": "torch.compile",
+              "medianMs": 3.50885,
+              "achievedGbS": 19.76,
+              "achievedTflops": 0.153,
+              "speedup": 6.12
+            },
+            {
+              "id": "fp16_sdpa",
+              "name": "FP16 SDPA",
+              "medianMs": 1.77394,
+              "achievedGbS": 39.09,
+              "achievedTflops": 0.3026,
+              "speedup": 3.09
+            }
+          ],
+          "primarySpeedupLabel": "vs INT8+SDPA",
+          "primarySpeedup": 9.21,
+          "secondarySpeedupLabel": "vs FP16 SDPA",
+          "secondarySpeedup": 3.09,
+          "parityMaxErr": 0.000244
+        },
+        {
+          "id": "t4-k2-5",
+          "kernelId": "k2",
+          "label": "Gemma3 B=4 S=4096 D=256",
+          "shapeText": "B=4 · H=16:4 · S=4096 · D=256",
+          "params": {
+            "B": 4,
+            "H_q": 16,
+            "H_kv": 4,
+            "S": 4096,
+            "D": 256
+          },
+          "bytes": 34144256,
+          "flops": 268435456,
+          "arithmeticIntensity": 7.862,
+          "fused": {
+            "medianMs": 0.27264,
+            "p95Ms": 0.31394,
+            "achievedGbS": 125.24,
+            "achievedTflops": 0.9846,
+            "pctPeakBw": 39.14,
+            "pctStreamBw": 51.72
+          },
+          "baselines": [
+            {
+              "id": "int8_sdpa",
+              "name": "INT8 + SDPA",
+              "medianMs": 2.87139,
+              "achievedGbS": 11.89,
+              "achievedTflops": 0.0935,
+              "speedup": 10.53
+            },
+            {
+              "id": "compile",
+              "name": "torch.compile",
+              "medianMs": 3.78259,
+              "achievedGbS": 9.03,
+              "achievedTflops": 0.071,
+              "speedup": 13.87
+            },
+            {
+              "id": "fp16_sdpa",
+              "name": "FP16 SDPA",
+              "medianMs": 1.24395,
+              "achievedGbS": 27.45,
+              "achievedTflops": 0.2158,
+              "speedup": 4.56
+            }
+          ],
+          "primarySpeedupLabel": "vs INT8+SDPA",
+          "primarySpeedup": 10.53,
+          "secondarySpeedupLabel": "vs FP16 SDPA",
+          "secondarySpeedup": 4.56,
+          "parityMaxErr": 0.000015
+        },
+        {
+          "id": "t4-k1-1",
+          "kernelId": "k1",
+          "label": "Llama3-8B B=1",
+          "shapeText": "B=1 · H=32:8 · D=128",
+          "params": {
+            "B": 1,
+            "H_q": 32,
+            "H_kv": 8,
+            "D": 128,
+            "max_seq": 4096
+          },
+          "bytes": 23364,
+          "flops": 41984,
+          "arithmeticIntensity": 1.797,
+          "fused": {
+            "medianMs": 0.01109,
+            "p95Ms": 0.01191,
+            "achievedGbS": 2.11,
+            "achievedTflops": 0.0038,
+            "pctPeakBw": 0.66,
+            "pctStreamBw": 0.87
+          },
+          "baselines": [
+            {
+              "id": "eager",
+              "name": "PyTorch Eager",
+              "medianMs": 0.84595,
+              "achievedGbS": 0.03,
+              "achievedTflops": 0,
+              "speedup": 76.28
+            },
+            {
+              "id": "compile",
+              "name": "torch.compile",
+              "medianMs": 0.01893,
+              "achievedGbS": 1.23,
+              "achievedTflops": 0.0022,
+              "speedup": 1.71
+            }
+          ],
+          "primarySpeedupLabel": "vs Eager",
+          "primarySpeedup": 76.28,
+          "secondarySpeedupLabel": "vs Compile",
+          "secondarySpeedup": 1.71,
+          "parityMaxErr": 0.000122,
+          "parityInt8LsbDiff": 0
+        },
+        {
+          "id": "t4-k1-2",
+          "kernelId": "k1",
+          "label": "Llama3-8B B=16",
+          "shapeText": "B=16 · H=32:8 · D=128",
+          "params": {
+            "B": 16,
+            "H_q": 32,
+            "H_kv": 8,
+            "D": 128,
+            "max_seq": 4096
+          },
+          "bytes": 366144,
+          "flops": 671744,
+          "arithmeticIntensity": 1.835,
+          "fused": {
+            "medianMs": 0.0155,
+            "p95Ms": 0.01639,
+            "achievedGbS": 23.62,
+            "achievedTflops": 0.0433,
+            "pctPeakBw": 7.38,
+            "pctStreamBw": 9.75
+          },
+          "baselines": [
+            {
+              "id": "eager",
+              "name": "PyTorch Eager",
+              "medianMs": 0.46598,
+              "achievedGbS": 0.79,
+              "achievedTflops": 0.0014,
+              "speedup": 30.06
+            },
+            {
+              "id": "compile",
+              "name": "torch.compile",
+              "medianMs": 0.02301,
+              "achievedGbS": 15.91,
+              "achievedTflops": 0.0292,
+              "speedup": 1.48
+            }
+          ],
+          "primarySpeedupLabel": "vs Eager",
+          "primarySpeedup": 30.06,
+          "secondarySpeedupLabel": "vs Compile",
+          "secondarySpeedup": 1.48,
+          "parityMaxErr": 0.001953,
+          "parityInt8LsbDiff": 0
+        },
+        {
+          "id": "t4-k1-3",
+          "kernelId": "k1",
+          "label": "Llama3-70B B=16",
+          "shapeText": "B=16 · H=64:8 · D=128",
+          "params": {
+            "B": 16,
+            "H_q": 64,
+            "H_kv": 8,
+            "D": 128,
+            "max_seq": 4096
+          },
+          "bytes": 628288,
+          "flops": 1130496,
+          "arithmeticIntensity": 1.799,
+          "fused": {
+            "medianMs": 0.02003,
+            "p95Ms": 0.02051,
+            "achievedGbS": 31.36,
+            "achievedTflops": 0.0564,
+            "pctPeakBw": 9.8,
+            "pctStreamBw": 12.95
+          },
+          "baselines": [
+            {
+              "id": "eager",
+              "name": "PyTorch Eager",
+              "medianMs": 0.45874,
+              "achievedGbS": 1.37,
+              "achievedTflops": 0.0025,
+              "speedup": 22.9
+            },
+            {
+              "id": "compile",
+              "name": "torch.compile",
+              "medianMs": 0.026,
+              "achievedGbS": 24.16,
+              "achievedTflops": 0.0435,
+              "speedup": 1.3
+            }
+          ],
+          "primarySpeedupLabel": "vs Eager",
+          "primarySpeedup": 22.9,
+          "secondarySpeedupLabel": "vs Compile",
+          "secondarySpeedup": 1.3,
+          "parityMaxErr": 0.000977,
+          "parityInt8LsbDiff": 0
+        },
+        {
+          "id": "t4-k1-4",
+          "kernelId": "k1",
+          "label": "Qwen3/Gemma3 B=64 D=256",
+          "shapeText": "B=64 · H=32:8 · D=256",
+          "params": {
+            "B": 64,
+            "H_q": 32,
+            "H_kv": 8,
+            "D": 256,
+            "max_seq": 2048
+          },
+          "bytes": 2921728,
+          "flops": 5373952,
+          "arithmeticIntensity": 1.839,
+          "fused": {
+            "medianMs": 0.0553,
+            "p95Ms": 0.05624,
+            "achievedGbS": 52.84,
+            "achievedTflops": 0.0972,
+            "pctPeakBw": 16.51,
+            "pctStreamBw": 21.82
+          },
+          "baselines": [
+            {
+              "id": "eager",
+              "name": "PyTorch Eager",
+              "medianMs": 0.55282,
+              "achievedGbS": 5.29,
+              "achievedTflops": 0.0097,
+              "speedup": 10
+            },
+            {
+              "id": "compile",
+              "name": "torch.compile",
+              "medianMs": 0.13666,
+              "achievedGbS": 21.38,
+              "achievedTflops": 0.0393,
+              "speedup": 2.47
+            }
+          ],
+          "primarySpeedupLabel": "vs Eager",
+          "primarySpeedup": 10,
+          "secondarySpeedupLabel": "vs Compile",
+          "secondarySpeedup": 2.47,
+          "parityMaxErr": 0.001953,
+          "parityInt8LsbDiff": 0
+        }
+      ]
+    },
+    "m4max": {
+      "id": "m4max",
+      "shortName": "Apple M4 Max",
+      "backendLabel": "Metal 3.1 Shaders",
+      "archTag": "40-Core GPU · 128 GB Unified",
+      "memoryKind": "Unified Memory",
+      "stack": "Metal 32023.921 · macOS 27.2.1 (arm64) · PyTorch 2.7.1 MPS",
+      "theoreticalPeakBwGbS": 546,
+      "empiricalStreamCopyBwGbS": 385.5,
+      "peakFp16Tflops": 18.4,
+      "cacheFlushMib": 128,
+      "cacheLabel": "SLC",
+      "l2OrSlcMb": 48,
+      "bestWorkloadId": "m4-k3-4",
+      "bestAchievedGbS": 394.82,
+      "bestPctStreamBw": 102.42,
+      "bestPctPeakBw": 72.31,
+      "workloads": [
+        {
+          "id": "m4-k3-1",
+          "kernelId": "k3",
+          "label": "Llama3-8B MLP B=1",
+          "shapeText": "B=1 · K=4096 · N=14336 · G=128",
+          "params": {
+            "B": 1,
+            "K": 4096,
+            "N": 14336,
+            "G": 128
+          },
+          "bytes": 62427136,
+          "flops": 234952704,
+          "arithmeticIntensity": 3.764,
+          "fused": {
+            "medianMs": 0.21883,
+            "p95Ms": 0.30426,
+            "wallMedianMs": 0.35098,
+            "wallP95Ms": 0.49352,
+            "achievedGbS": 285.27,
+            "achievedTflops": 1.0737,
+            "pctPeakBw": 52.25,
+            "pctStreamBw": 74
+          },
+          "baselines": [
+            {
+              "id": "mps_w4a16_eager",
+              "name": "MPS W4A16 Eager",
+              "medianMs": 56.78202,
+              "achievedGbS": 1.1,
+              "achievedTflops": 0.0041,
+              "speedup": 161.78,
+              "speedupGpu": 259.48
+            },
+            {
+              "id": "mps_fp16_mlp",
+              "name": "MPS FP16 MLP",
+              "medianMs": 0.95121,
+              "achievedGbS": 65.63,
+              "achievedTflops": 0.247,
+              "speedup": 2.71,
+              "speedupGpu": 4.35
+            }
+          ],
+          "primarySpeedupLabel": "vs Eager (Wall)",
+          "primarySpeedup": 161.78,
+          "secondarySpeedupLabel": "vs FP16 (Wall)",
+          "secondarySpeedup": 2.71,
+          "parityMaxErr": 0
+        },
+        {
+          "id": "m4-k3-2",
+          "kernelId": "k3",
+          "label": "Llama3-8B MLP B=4",
+          "shapeText": "B=4 · K=4096 · N=14336 · G=128",
+          "params": {
+            "B": 4,
+            "K": 4096,
+            "N": 14336,
+            "G": 128
+          },
+          "bytes": 62537728,
+          "flops": 939810816,
+          "arithmeticIntensity": 15.028,
+          "fused": {
+            "medianMs": 0.32638,
+            "p95Ms": 0.48238,
+            "wallMedianMs": 0.45137,
+            "wallP95Ms": 0.70105,
+            "achievedGbS": 191.61,
+            "achievedTflops": 2.8795,
+            "pctPeakBw": 35.09,
+            "pctStreamBw": 49.71
+          },
+          "baselines": [
+            {
+              "id": "mps_w4a16_eager",
+              "name": "MPS W4A16 Eager",
+              "medianMs": 58.50427,
+              "achievedGbS": 1.07,
+              "achievedTflops": 0.0161,
+              "speedup": 129.61,
+              "speedupGpu": 179.25
+            },
+            {
+              "id": "mps_fp16_mlp",
+              "name": "MPS FP16 MLP",
+              "medianMs": 1.0875,
+              "achievedGbS": 57.51,
+              "achievedTflops": 0.8642,
+              "speedup": 2.41,
+              "speedupGpu": 3.33
+            }
+          ],
+          "primarySpeedupLabel": "vs Eager (Wall)",
+          "primarySpeedup": 129.61,
+          "secondarySpeedupLabel": "vs FP16 (Wall)",
+          "secondarySpeedup": 2.41,
+          "parityMaxErr": 0
+        },
+        {
+          "id": "m4-k3-3",
+          "kernelId": "k3",
+          "label": "Llama3-8B MLP B=8",
+          "shapeText": "B=8 · K=4096 · N=14336 · G=128",
+          "params": {
+            "B": 8,
+            "K": 4096,
+            "N": 14336,
+            "G": 128
+          },
+          "bytes": 62685184,
+          "flops": 1879621632,
+          "arithmeticIntensity": 29.985,
+          "fused": {
+            "medianMs": 0.51454,
+            "p95Ms": 0.70303,
+            "wallMedianMs": 0.65177,
+            "wallP95Ms": 0.86245,
+            "achievedGbS": 121.83,
+            "achievedTflops": 3.653,
+            "pctPeakBw": 22.31,
+            "pctStreamBw": 31.6
+          },
+          "baselines": [
+            {
+              "id": "mps_w4a16_eager",
+              "name": "MPS W4A16 Eager",
+              "medianMs": 57.87235,
+              "achievedGbS": 1.08,
+              "achievedTflops": 0.0325,
+              "speedup": 88.79,
+              "speedupGpu": 112.47
+            },
+            {
+              "id": "mps_fp16_mlp",
+              "name": "MPS FP16 MLP",
+              "medianMs": 0.97821,
+              "achievedGbS": 64.08,
+              "achievedTflops": 1.9215,
+              "speedup": 1.5,
+              "speedupGpu": 1.9
+            }
+          ],
+          "primarySpeedupLabel": "vs Eager (Wall)",
+          "primarySpeedup": 88.79,
+          "secondarySpeedupLabel": "vs FP16 (Wall)",
+          "secondarySpeedup": 1.5,
+          "parityMaxErr": 0.000002
+        },
+        {
+          "id": "m4-k3-4",
+          "kernelId": "k3",
+          "label": "Llama3-70B MLP B=1",
+          "shapeText": "B=1 · K=8192 · N=28672 · G=128",
+          "params": {
+            "B": 1,
+            "K": 8192,
+            "N": 28672,
+            "G": 128
+          },
+          "bytes": 249634816,
+          "flops": 939667456,
+          "arithmeticIntensity": 3.764,
+          "fused": {
+            "medianMs": 0.63227,
+            "p95Ms": 0.78694,
+            "wallMedianMs": 0.87598,
+            "wallP95Ms": 1.15668,
+            "achievedGbS": 394.82,
+            "achievedTflops": 1.4862,
+            "pctPeakBw": 72.31,
+            "pctStreamBw": 102.42
+          },
+          "baselines": [
+            {
+              "id": "mps_w4a16_eager",
+              "name": "MPS W4A16 Eager",
+              "medianMs": 228.30688,
+              "achievedGbS": 1.09,
+              "achievedTflops": 0.0041,
+              "speedup": 260.63,
+              "speedupGpu": 361.09
+            },
+            {
+              "id": "mps_fp16_mlp",
+              "name": "MPS FP16 MLP",
+              "medianMs": 2.93454,
+              "achievedGbS": 85.07,
+              "achievedTflops": 0.3202,
+              "speedup": 3.35,
+              "speedupGpu": 4.64
+            }
+          ],
+          "primarySpeedupLabel": "vs Eager (Wall)",
+          "primarySpeedup": 260.63,
+          "secondarySpeedupLabel": "vs FP16 (Wall)",
+          "secondarySpeedup": 3.35,
+          "parityMaxErr": 0
+        },
+        {
+          "id": "m4-k3-5",
+          "kernelId": "k3",
+          "label": "Qwen3-32B MLP B=1",
+          "shapeText": "B=1 · K=5120 · N=25600 · G=128",
+          "params": {
+            "B": 1,
+            "K": 5120,
+            "N": 25600,
+            "G": 128
+          },
+          "bytes": 139325440,
+          "flops": 524416000,
+          "arithmeticIntensity": 3.764,
+          "fused": {
+            "medianMs": 0.36554,
+            "p95Ms": 0.57655,
+            "wallMedianMs": 0.53138,
+            "wallP95Ms": 0.71632,
+            "achievedGbS": 381.15,
+            "achievedTflops": 1.4346,
+            "pctPeakBw": 69.81,
+            "pctStreamBw": 98.87
+          },
+          "baselines": [
+            {
+              "id": "mps_w4a16_eager",
+              "name": "MPS W4A16 Eager",
+              "medianMs": 126.48983,
+              "achievedGbS": 1.1,
+              "achievedTflops": 0.0041,
+              "speedup": 238.04,
+              "speedupGpu": 346.04
+            },
+            {
+              "id": "mps_fp16_mlp",
+              "name": "MPS FP16 MLP",
+              "medianMs": 1.82808,
+              "achievedGbS": 76.21,
+              "achievedTflops": 0.2869,
+              "speedup": 3.44,
+              "speedupGpu": 5
+            }
+          ],
+          "primarySpeedupLabel": "vs Eager (Wall)",
+          "primarySpeedup": 238.04,
+          "secondarySpeedupLabel": "vs FP16 (Wall)",
+          "secondarySpeedup": 3.44,
+          "parityMaxErr": 0
+        },
+        {
+          "id": "m4-k2-1",
+          "kernelId": "k2",
+          "label": "Llama3-8B B=1 S=4096",
+          "shapeText": "B=1 · H=32:8 · S=4096 · D=128",
+          "params": {
+            "B": 1,
+            "H_q": 32,
+            "H_kv": 8,
+            "S": 4096,
+            "D": 128
+          },
+          "bytes": 8667136,
+          "flops": 67108864,
+          "arithmeticIntensity": 7.743,
+          "fused": {
+            "medianMs": 0.09423,
+            "p95Ms": 0.09968,
+            "wallMedianMs": 0.22829,
+            "wallP95Ms": 0.33011,
+            "achievedGbS": 91.98,
+            "achievedTflops": 0.7122,
+            "pctPeakBw": 16.85,
+            "pctStreamBw": 23.86
+          },
+          "baselines": [
+            {
+              "id": "mps_int8_sdpa",
+              "name": "MPS INT8+SDPA",
+              "medianMs": 2.26025,
+              "achievedGbS": 3.83,
+              "achievedTflops": 0.0297,
+              "speedup": 9.9,
+              "speedupGpu": 23.99
+            },
+            {
+              "id": "mps_fp16_sdpa",
+              "name": "MPS FP16 SDPA",
+              "medianMs": 1.93483,
+              "achievedGbS": 4.48,
+              "achievedTflops": 0.0347,
+              "speedup": 8.48,
+              "speedupGpu": 20.53
+            }
+          ],
+          "primarySpeedupLabel": "vs INT8+SDPA",
+          "primarySpeedup": 9.9,
+          "secondarySpeedupLabel": "vs FP16 SDPA",
+          "secondarySpeedup": 8.48,
+          "parityMaxErr": 0.000122
+        },
+        {
+          "id": "m4-k2-2",
+          "kernelId": "k2",
+          "label": "Llama3-8B B=1 S=16384",
+          "shapeText": "B=1 · H=32:8 · S=16384 · D=128",
+          "params": {
+            "B": 1,
+            "H_q": 32,
+            "H_kv": 8,
+            "S": 16384,
+            "D": 128
+          },
+          "bytes": 34619392,
+          "flops": 268435456,
+          "arithmeticIntensity": 7.754,
+          "fused": {
+            "medianMs": 0.32538,
+            "p95Ms": 0.42516,
+            "wallMedianMs": 0.48217,
+            "wallP95Ms": 0.62045,
+            "achievedGbS": 106.4,
+            "achievedTflops": 0.825,
+            "pctPeakBw": 19.49,
+            "pctStreamBw": 27.6
+          },
+          "baselines": [
+            {
+              "id": "mps_int8_sdpa",
+              "name": "MPS INT8+SDPA",
+              "medianMs": 7.59846,
+              "achievedGbS": 4.56,
+              "achievedTflops": 0.0353,
+              "speedup": 15.76,
+              "speedupGpu": 23.35
+            },
+            {
+              "id": "mps_fp16_sdpa",
+              "name": "MPS FP16 SDPA",
+              "medianMs": 6.81325,
+              "achievedGbS": 5.08,
+              "achievedTflops": 0.0394,
+              "speedup": 14.13,
+              "speedupGpu": 20.94
+            }
+          ],
+          "primarySpeedupLabel": "vs INT8+SDPA",
+          "primarySpeedup": 15.76,
+          "secondarySpeedupLabel": "vs FP16 SDPA",
+          "secondarySpeedup": 14.13,
+          "parityMaxErr": 0.000244
+        },
+        {
+          "id": "m4-k2-3",
+          "kernelId": "k2",
+          "label": "Llama3-70B B=1 S=8192 (8:1)",
+          "shapeText": "B=1 · H=64:8 · S=8192 · D=128",
+          "params": {
+            "B": 1,
+            "H_q": 64,
+            "H_kv": 8,
+            "S": 8192,
+            "D": 128
+          },
+          "bytes": 17334272,
+          "flops": 268435456,
+          "arithmeticIntensity": 15.486,
+          "fused": {
+            "medianMs": 0.33533,
+            "p95Ms": 0.4615,
+            "wallMedianMs": 0.48577,
+            "wallP95Ms": 0.69051,
+            "achievedGbS": 51.69,
+            "achievedTflops": 0.8005,
+            "pctPeakBw": 9.47,
+            "pctStreamBw": 13.41
+          },
+          "baselines": [
+            {
+              "id": "mps_int8_sdpa",
+              "name": "MPS INT8+SDPA",
+              "medianMs": 7.96433,
+              "achievedGbS": 2.18,
+              "achievedTflops": 0.0337,
+              "speedup": 16.4,
+              "speedupGpu": 23.75
+            },
+            {
+              "id": "mps_fp16_sdpa",
+              "name": "MPS FP16 SDPA",
+              "medianMs": 7.33683,
+              "achievedGbS": 2.36,
+              "achievedTflops": 0.0366,
+              "speedup": 15.1,
+              "speedupGpu": 21.88
+            }
+          ],
+          "primarySpeedupLabel": "vs INT8+SDPA",
+          "primarySpeedup": 16.4,
+          "secondarySpeedupLabel": "vs FP16 SDPA",
+          "secondarySpeedup": 15.1,
+          "parityMaxErr": 0.000488
+        },
+        {
+          "id": "m4-k2-4",
+          "kernelId": "k2",
+          "label": "Llama3-8B B=8 S=4096",
+          "shapeText": "B=8 · H=32:8 · S=4096 · D=128",
+          "params": {
+            "B": 8,
+            "H_q": 32,
+            "H_kv": 8,
+            "S": 4096,
+            "D": 128
+          },
+          "bytes": 69337088,
+          "flops": 536870912,
+          "arithmeticIntensity": 7.743,
+          "fused": {
+            "medianMs": 0.67956,
+            "p95Ms": 0.80397,
+            "wallMedianMs": 0.8396,
+            "wallP95Ms": 0.98732,
+            "achievedGbS": 102.03,
+            "achievedTflops": 0.79,
+            "pctPeakBw": 18.69,
+            "pctStreamBw": 26.47
+          },
+          "baselines": [
+            {
+              "id": "mps_int8_sdpa",
+              "name": "MPS INT8+SDPA",
+              "medianMs": 15.87646,
+              "achievedGbS": 4.37,
+              "achievedTflops": 0.0338,
+              "speedup": 18.91,
+              "speedupGpu": 23.36
+            },
+            {
+              "id": "mps_fp16_sdpa",
+              "name": "MPS FP16 SDPA",
+              "medianMs": 15.47183,
+              "achievedGbS": 4.48,
+              "achievedTflops": 0.0347,
+              "speedup": 18.43,
+              "speedupGpu": 22.77
+            }
+          ],
+          "primarySpeedupLabel": "vs INT8+SDPA",
+          "primarySpeedup": 18.91,
+          "secondarySpeedupLabel": "vs FP16 SDPA",
+          "secondarySpeedup": 18.43,
+          "parityMaxErr": 0.000244
+        },
+        {
+          "id": "m4-k2-5",
+          "kernelId": "k2",
+          "label": "Gemma3 B=4 S=4096 D=256",
+          "shapeText": "B=4 · H=16:4 · S=4096 · D=256",
+          "params": {
+            "B": 4,
+            "H_q": 16,
+            "H_kv": 4,
+            "S": 4096,
+            "D": 256
+          },
+          "bytes": 34144256,
+          "flops": 268435456,
+          "arithmeticIntensity": 7.862,
+          "fused": {
+            "medianMs": 0.30135,
+            "p95Ms": 0.36266,
+            "wallMedianMs": 0.48242,
+            "wallP95Ms": 0.6883,
+            "achievedGbS": 113.3,
+            "achievedTflops": 0.8908,
+            "pctPeakBw": 20.75,
+            "pctStreamBw": 29.39
+          },
+          "baselines": [
+            {
+              "id": "mps_int8_sdpa",
+              "name": "MPS INT8+SDPA",
+              "medianMs": 8.55321,
+              "achievedGbS": 3.99,
+              "achievedTflops": 0.0314,
+              "speedup": 17.73,
+              "speedupGpu": 28.38
+            },
+            {
+              "id": "mps_fp16_sdpa",
+              "name": "MPS FP16 SDPA",
+              "medianMs": 8.10204,
+              "achievedGbS": 4.21,
+              "achievedTflops": 0.0331,
+              "speedup": 16.79,
+              "speedupGpu": 26.89
+            }
+          ],
+          "primarySpeedupLabel": "vs INT8+SDPA",
+          "primarySpeedup": 17.73,
+          "secondarySpeedupLabel": "vs FP16 SDPA",
+          "secondarySpeedup": 16.79,
+          "parityMaxErr": 0.000122
+        },
+        {
+          "id": "m4-k1-1",
+          "kernelId": "k1",
+          "label": "Llama3-8B B=1",
+          "shapeText": "B=1 · H=32:8 · D=128",
+          "params": {
+            "B": 1,
+            "H_q": 32,
+            "H_kv": 8,
+            "D": 128,
+            "max_seq": 4096
+          },
+          "bytes": 23364,
+          "flops": 41984,
+          "arithmeticIntensity": 1.797,
+          "fused": {
+            "medianMs": 0.00748,
+            "p95Ms": 0.03642,
+            "wallMedianMs": 0.1064,
+            "wallP95Ms": 0.21729,
+            "achievedGbS": 3.12,
+            "achievedTflops": 0.0056,
+            "pctPeakBw": 0.57,
+            "pctStreamBw": 0.81
+          },
+          "baselines": [
+            {
+              "id": "mps_eager",
+              "name": "MPS Eager",
+              "medianMs": 2.24625,
+              "achievedGbS": 0.01,
+              "achievedTflops": 0,
+              "speedup": 21.11,
+              "speedupGpu": 300.3
+            }
+          ],
+          "primarySpeedupLabel": "vs MPS (Wall)",
+          "primarySpeedup": 21.11,
+          "secondarySpeedupLabel": "vs MPS (GPU)",
+          "secondarySpeedup": 300.3,
+          "parityMaxErr": 0.000122,
+          "parityInt8LsbDiff": 0
+        },
+        {
+          "id": "m4-k1-2",
+          "kernelId": "k1",
+          "label": "Llama3-8B B=16",
+          "shapeText": "B=16 · H=32:8 · D=128",
+          "params": {
+            "B": 16,
+            "H_q": 32,
+            "H_kv": 8,
+            "D": 128,
+            "max_seq": 4096
+          },
+          "bytes": 366144,
+          "flops": 671744,
+          "arithmeticIntensity": 1.835,
+          "fused": {
+            "medianMs": 0.00777,
+            "p95Ms": 0.03853,
+            "wallMedianMs": 0.13979,
+            "wallP95Ms": 0.22489,
+            "achievedGbS": 47.12,
+            "achievedTflops": 0.0864,
+            "pctPeakBw": 8.63,
+            "pctStreamBw": 12.22
+          },
+          "baselines": [
+            {
+              "id": "mps_eager",
+              "name": "MPS Eager",
+              "medianMs": 2.06283,
+              "achievedGbS": 0.18,
+              "achievedTflops": 0.0003,
+              "speedup": 14.76,
+              "speedupGpu": 265.49
+            }
+          ],
+          "primarySpeedupLabel": "vs MPS (Wall)",
+          "primarySpeedup": 14.76,
+          "secondarySpeedupLabel": "vs MPS (GPU)",
+          "secondarySpeedup": 265.49,
+          "parityMaxErr": 0.001953,
+          "parityInt8LsbDiff": 0
+        },
+        {
+          "id": "m4-k1-3",
+          "kernelId": "k1",
+          "label": "Llama3-70B B=16",
+          "shapeText": "B=16 · H=64:8 · D=128",
+          "params": {
+            "B": 16,
+            "H_q": 64,
+            "H_kv": 8,
+            "D": 128,
+            "max_seq": 4096
+          },
+          "bytes": 628288,
+          "flops": 1130496,
+          "arithmeticIntensity": 1.799,
+          "fused": {
+            "medianMs": 0.00908,
+            "p95Ms": 0.04751,
+            "wallMedianMs": 0.132,
+            "wallP95Ms": 0.24495,
+            "achievedGbS": 69.17,
+            "achievedTflops": 0.1245,
+            "pctPeakBw": 12.67,
+            "pctStreamBw": 17.94
+          },
+          "baselines": [
+            {
+              "id": "mps_eager",
+              "name": "MPS Eager",
+              "medianMs": 2.13304,
+              "achievedGbS": 0.29,
+              "achievedTflops": 0.0005,
+              "speedup": 16.16,
+              "speedupGpu": 234.92
+            }
+          ],
+          "primarySpeedupLabel": "vs MPS (Wall)",
+          "primarySpeedup": 16.16,
+          "secondarySpeedupLabel": "vs MPS (GPU)",
+          "secondarySpeedup": 234.92,
+          "parityMaxErr": 0.000977,
+          "parityInt8LsbDiff": 0
+        },
+        {
+          "id": "m4-k1-4",
+          "kernelId": "k1",
+          "label": "Qwen3/Gemma3 B=64 D=256",
+          "shapeText": "B=64 · H=32:8 · D=256",
+          "params": {
+            "B": 64,
+            "H_q": 32,
+            "H_kv": 8,
+            "D": 256,
+            "max_seq": 2048
+          },
+          "bytes": 2921728,
+          "flops": 5373952,
+          "arithmeticIntensity": 1.839,
+          "fused": {
+            "medianMs": 0.01771,
+            "p95Ms": 0.07397,
+            "wallMedianMs": 0.17498,
+            "wallP95Ms": 0.27804,
+            "achievedGbS": 164.99,
+            "achievedTflops": 0.3035,
+            "pctPeakBw": 30.22,
+            "pctStreamBw": 42.8
+          },
+          "baselines": [
+            {
+              "id": "mps_eager",
+              "name": "MPS Eager",
+              "medianMs": 2.43506,
+              "achievedGbS": 1.2,
+              "achievedTflops": 0.0022,
+              "speedup": 13.92,
+              "speedupGpu": 137.5
+            }
+          ],
+          "primarySpeedupLabel": "vs MPS (Wall)",
+          "primarySpeedup": 13.92,
+          "secondarySpeedupLabel": "vs MPS (GPU)",
+          "secondarySpeedup": 137.5,
+          "parityMaxErr": 0.000977,
+          "parityInt8LsbDiff": 1
+        }
+      ]
+    }
+  },
+  "fusionPipelines": [
+    {
+      "id": "k3",
+      "shortTitle": "W4A16 SwiGLU GEMV",
+      "symbol": "w4a16_swiglu_gemv",
+      "exampleConfig": "Llama3-70B MLP · B=1, K=8192, N=28672, G=128",
+      "unfusedLaunches": "5 launches",
+      "fusedLaunches": "1 launch",
+      "unfusedStages": [
+        {
+          "label": "Unpack W_gate",
+          "mem": "Write 469.8 MB FP16"
+        },
+        {
+          "label": "Unpack W_up",
+          "mem": "Write 469.8 MB FP16"
+        },
+        {
+          "label": "Linear Gate",
+          "mem": "Read 469.8 MB FP16"
+        },
+        {
+          "label": "Linear Up",
+          "mem": "Read 469.8 MB FP16"
+        },
+        {
+          "label": "SiLU × Up",
+          "mem": "Write Y (FP16)"
+        }
+      ],
+      "fusedStages": [
+        "Load packed INT4\nW_gate + W_up",
+        "Static 8-nibble\nregister unpack",
+        "Factored FMA\ns·(Σxq − z·Σx)",
+        "FP32 SiLU(gate)\n× up → Y"
+      ],
+      "fusedBytes": 249634816,
+      "denseFp16Bytes": 939827200,
+      "denseFp16Label": "Dense FP16 MLP",
+      "unfusedBytes": 2128912384,
+      "unfusedLabel": "Unfused W4A16 Eager",
+      "reductionVsUnfused": 8.53,
+      "reductionVsFp16": 3.76,
+      "note": "Packed uint32 weights (8 nibbles/word) stream once into registers; FP16 weight matrices never materialize in DRAM."
+    },
+    {
+      "id": "k2",
+      "shortTitle": "Split-KV INT8 GQA",
+      "symbol": "gqa_decode_int8_kv",
+      "exampleConfig": "Llama3-8B · B=1, H=32:8, S=16384, D=128",
+      "unfusedLaunches": "3+ launches",
+      "fusedLaunches": "1 Split-KV + combine",
+      "unfusedStages": [
+        {
+          "label": "Dequant K_i8",
+          "mem": "Write 33.6 MB FP16"
+        },
+        {
+          "label": "Dequant V_i8",
+          "mem": "Write 33.6 MB FP16"
+        },
+        {
+          "label": "GQA SDPA",
+          "mem": "Read 67.1 MB FP16"
+        }
+      ],
+      "fusedStages": [
+        "Coalesced INT8 K/V\n+ FP32 scales",
+        "On-the-fly SRAM\nregister dequant",
+        "Single-pass FP32\nonline exp2 softmax",
+        "Split-KV LSE\ncombine → O"
+      ],
+      "fusedBytes": 34619392,
+      "denseFp16Bytes": 67125248,
+      "denseFp16Label": "FP16 KV SDPA",
+      "unfusedBytes": 168837120,
+      "unfusedLabel": "Unfused INT8 + SDPA",
+      "reductionVsUnfused": 4.88,
+      "reductionVsFp16": 1.94,
+      "note": "INT8 KV blocks dequantize inside SRAM/registers across GQA groups; FP16 K/V caches are never written to HBM."
+    },
+    {
+      "id": "k1",
+      "shortTitle": "RMSNorm + RoPE + KV Scatter",
+      "symbol": "rmsnorm_rope_kv_quant",
+      "exampleConfig": "Llama3-8B · B=16, H=32:8, D=128",
+      "unfusedLaunches": "~10 launches",
+      "fusedLaunches": "1 launch",
+      "unfusedStages": [
+        {
+          "label": "Q/K RMSNorm",
+          "mem": "Write 655 KB FP32"
+        },
+        {
+          "label": "NeoX RoPE",
+          "mem": "Write 655 KB FP32"
+        },
+        {
+          "label": "Absmax + INT8",
+          "mem": "Write 68 KB INT8"
+        },
+        {
+          "label": "KV Scatter",
+          "mem": "Write K/V cache"
+        }
+      ],
+      "fusedStages": [
+        "Load Q, K, V,\nweights, cos/sin",
+        "3-regime safe\nFP32 inv-RMS",
+        "Half-split RoPE +\nround-even INT8",
+        "Direct Q_out +\nKV cache scatter"
+      ],
+      "fusedBytes": 366144,
+      "denseFp16Bytes": null,
+      "denseFp16Label": null,
+      "unfusedBytes": 1744448,
+      "unfusedLabel": "Unfused Eager (lower bound)",
+      "reductionVsUnfused": 4.76,
+      "reductionVsFp16": null,
+      "note": "Collapses ~10 eager PyTorch ops into one launch, keeping normalized and rotated vectors in registers."
+    }
+  ],
+  "parityCases": [
+    {
+      "id": "K1-01",
+      "kernelId": "k1",
+      "kernelLabel": "K1 · RMSNorm+RoPE",
+      "shape": "B=1, H=8:8, D=64, S_max=127",
+      "gqaRatio": "1:1",
+      "regime": "normal",
+      "isEdge": true,
+      "tolerance": "Q ≤ 2e-3·(|ref|+1) · scale ≤ 2e-5 · ≤ 1 LSB",
+      "featureTag": "GQA 1:1"
+    },
+    {
+      "id": "K1-02",
+      "kernelId": "k1",
+      "kernelLabel": "K1 · RMSNorm+RoPE",
+      "shape": "B=4, H=32:8, D=128, S_max=509",
+      "gqaRatio": "4:1",
+      "regime": "normal",
+      "isEdge": true,
+      "tolerance": "Q ≤ 2e-3·(|ref|+1) · scale ≤ 2e-5 · ≤ 1 LSB",
+      "featureTag": "GQA 4:1"
+    },
+    {
+      "id": "K1-03",
+      "kernelId": "k1",
+      "kernelLabel": "K1 · RMSNorm+RoPE",
+      "shape": "B=16, H=32:4, D=192, S_max=257",
+      "gqaRatio": "8:1",
+      "regime": "normal",
+      "isEdge": true,
+      "tolerance": "Q ≤ 2e-3·(|ref|+1) · scale ≤ 2e-5 · ≤ 1 LSB",
+      "featureTag": "Non-pow2 D=192"
+    },
+    {
+      "id": "K1-04",
+      "kernelId": "k1",
+      "kernelLabel": "K1 · RMSNorm+RoPE",
+      "shape": "B=64, H=16:2, D=256, S_max=65",
+      "gqaRatio": "8:1",
+      "regime": "normal",
+      "isEdge": true,
+      "tolerance": "Q ≤ 2e-3·(|ref|+1) · scale ≤ 2e-5 · ≤ 1 LSB",
+      "featureTag": "GQA 8:1"
+    },
+    {
+      "id": "K1-05",
+      "kernelId": "k1",
+      "kernelLabel": "K1 · RMSNorm+RoPE",
+      "shape": "B=4, H=16:4, D=128, S_max=33",
+      "gqaRatio": "4:1",
+      "regime": "zeros",
+      "isEdge": true,
+      "tolerance": "Q ≤ 2e-3·(|ref|+1) · scale ≤ 2e-5 · ≤ 1 LSB",
+      "featureTag": "All-zero"
+    },
+    {
+      "id": "K1-06",
+      "kernelId": "k1",
+      "kernelLabel": "K1 · RMSNorm+RoPE",
+      "shape": "B=4, H=16:4, D=128, S_max=33",
+      "gqaRatio": "4:1",
+      "regime": "extreme",
+      "isEdge": true,
+      "tolerance": "Q ≤ 2e-3·(|ref|+1) · scale ≤ 2e-5 · ≤ 1 LSB",
+      "featureTag": "±1e4 FP16"
+    },
+    {
+      "id": "K1-07",
+      "kernelId": "k1",
+      "kernelLabel": "K1 · RMSNorm+RoPE",
+      "shape": "B=4, H=16:4, D=192, S_max=33",
+      "gqaRatio": "4:1",
+      "regime": "denormal",
+      "isEdge": true,
+      "tolerance": "Q ≤ 2e-3·(|ref|+1) · scale ≤ 2e-5 · ≤ 1 LSB",
+      "featureTag": "6e-5 / 1e-7"
+    },
+    {
+      "id": "K2-01",
+      "kernelId": "k2",
+      "kernelLabel": "K2 · Split-KV GQA",
+      "shape": "B=1, H=8:8, D=64, S=[13], splits=1",
+      "gqaRatio": "1:1",
+      "regime": "normal",
+      "isEdge": false,
+      "tolerance": "O ≤ 3e-3·(|ref|+1) · 0 NaN/Inf",
+      "featureTag": "splits=1"
+    },
+    {
+      "id": "K2-02",
+      "kernelId": "k2",
+      "kernelLabel": "K2 · Split-KV GQA",
+      "shape": "B=1, H=8:8, D=64, S=[13], splits=4",
+      "gqaRatio": "1:1",
+      "regime": "normal",
+      "isEdge": true,
+      "tolerance": "O ≤ 3e-3·(|ref|+1) · 0 NaN/Inf",
+      "featureTag": "splits=4"
+    },
+    {
+      "id": "K2-03",
+      "kernelId": "k2",
+      "kernelLabel": "K2 · Split-KV GQA",
+      "shape": "B=1, H=32:8, D=128, S=[509], splits=8",
+      "gqaRatio": "4:1",
+      "regime": "normal",
+      "isEdge": true,
+      "tolerance": "O ≤ 3e-3·(|ref|+1) · 0 NaN/Inf",
+      "featureTag": "8-way split"
+    },
+    {
+      "id": "K2-04",
+      "kernelId": "k2",
+      "kernelLabel": "K2 · Split-KV GQA",
+      "shape": "B=4, H=32:4, D=192, S=[1,7,63,127], splits=4",
+      "gqaRatio": "8:1",
+      "regime": "normal",
+      "isEdge": true,
+      "tolerance": "O ≤ 3e-3·(|ref|+1) · 0 NaN/Inf",
+      "featureTag": "Ragged + D=192"
+    },
+    {
+      "id": "K2-05",
+      "kernelId": "k2",
+      "kernelLabel": "K2 · Split-KV GQA",
+      "shape": "B=16, H=16:2, D=256, S=[0,1,13,127 ×4], splits=4",
+      "gqaRatio": "8:1",
+      "regime": "normal",
+      "isEdge": true,
+      "tolerance": "O ≤ 3e-3·(|ref|+1) · 0 NaN/Inf",
+      "featureTag": "seq_len=0"
+    },
+    {
+      "id": "K2-06",
+      "kernelId": "k2",
+      "kernelLabel": "K2 · Split-KV GQA",
+      "shape": "B=64, H=8:2, D=64, S=[65 ×64], splits=1",
+      "gqaRatio": "4:1",
+      "regime": "normal",
+      "isEdge": true,
+      "tolerance": "O ≤ 3e-3·(|ref|+1) · 0 NaN/Inf",
+      "featureTag": "splits=1"
+    },
+    {
+      "id": "K2-07",
+      "kernelId": "k2",
+      "kernelLabel": "K2 · Split-KV GQA",
+      "shape": "B=4, H=32:8, D=128, S=[2053,1021,509,13], splits=16",
+      "gqaRatio": "4:1",
+      "regime": "normal",
+      "isEdge": true,
+      "tolerance": "O ≤ 3e-3·(|ref|+1) · 0 NaN/Inf",
+      "featureTag": "16-way split"
+    },
+    {
+      "id": "K2-08",
+      "kernelId": "k2",
+      "kernelLabel": "K2 · Split-KV GQA",
+      "shape": "B=2, H=8:2, D=128, S=[37,19], splits=4",
+      "gqaRatio": "4:1",
+      "regime": "zeros",
+      "isEdge": true,
+      "tolerance": "O ≤ 3e-3·(|ref|+1) · 0 NaN/Inf",
+      "featureTag": "All-zero"
+    },
+    {
+      "id": "K2-09",
+      "kernelId": "k2",
+      "kernelLabel": "K2 · Split-KV GQA",
+      "shape": "B=2, H=8:2, D=128, S=[65,31], splits=4",
+      "gqaRatio": "4:1",
+      "regime": "extreme",
+      "isEdge": true,
+      "tolerance": "O ≤ 3e-3·(|ref|+1) · 0 NaN/Inf",
+      "featureTag": "20× logits"
+    },
+    {
+      "id": "K3-01",
+      "kernelId": "k3",
+      "kernelLabel": "K3 · W4A16 MLP",
+      "shape": "B=1, K=129, N=131, G=64, asym",
+      "gqaRatio": "—",
+      "regime": "normal",
+      "isEdge": true,
+      "tolerance": "SwiGLU & GEMV ≤ 3e-3·(|ref|+1)",
+      "featureTag": "Odd K & N"
+    },
+    {
+      "id": "K3-02",
+      "kernelId": "k3",
+      "kernelLabel": "K3 · W4A16 MLP",
+      "shape": "B=1, K=4103, N=1027, G=128, asym",
+      "gqaRatio": "—",
+      "regime": "normal",
+      "isEdge": true,
+      "tolerance": "SwiGLU & GEMV ≤ 3e-3·(|ref|+1)",
+      "featureTag": "Odd K & N"
+    },
+    {
+      "id": "K3-03",
+      "kernelId": "k3",
+      "kernelLabel": "K3 · W4A16 MLP",
+      "shape": "B=1, K=4096, N=1024, G=128, sym",
+      "gqaRatio": "—",
+      "regime": "normal",
+      "isEdge": true,
+      "tolerance": "SwiGLU & GEMV ≤ 3e-3·(|ref|+1)",
+      "featureTag": "Symmetric INT4"
+    },
+    {
+      "id": "K3-04",
+      "kernelId": "k3",
+      "kernelLabel": "K3 · W4A16 MLP",
+      "shape": "B=4, K=513, N=257, G=64, asym",
+      "gqaRatio": "—",
+      "regime": "normal",
+      "isEdge": true,
+      "tolerance": "SwiGLU & GEMV ≤ 3e-3·(|ref|+1)",
+      "featureTag": "Odd K & N"
+    },
+    {
+      "id": "K3-05",
+      "kernelId": "k3",
+      "kernelLabel": "K3 · W4A16 MLP",
+      "shape": "B=16, K=1539, N=515, G=128, asym",
+      "gqaRatio": "—",
+      "regime": "normal",
+      "isEdge": true,
+      "tolerance": "SwiGLU & GEMV ≤ 3e-3·(|ref|+1)",
+      "featureTag": "Odd K & N"
+    },
+    {
+      "id": "K3-06",
+      "kernelId": "k3",
+      "kernelLabel": "K3 · W4A16 MLP",
+      "shape": "B=64, K=256, N=128, G=64, asym",
+      "gqaRatio": "—",
+      "regime": "normal",
+      "isEdge": false,
+      "tolerance": "SwiGLU & GEMV ≤ 3e-3·(|ref|+1)",
+      "featureTag": "B=64"
+    },
+    {
+      "id": "K3-07",
+      "kernelId": "k3",
+      "kernelLabel": "K3 · W4A16 MLP",
+      "shape": "B=4, K=512, N=128, G=128, asym",
+      "gqaRatio": "—",
+      "regime": "zeros",
+      "isEdge": true,
+      "tolerance": "SwiGLU & GEMV ≤ 3e-3·(|ref|+1)",
+      "featureTag": "All-zero"
+    },
+    {
+      "id": "K3-08",
+      "kernelId": "k3",
+      "kernelLabel": "K3 · W4A16 MLP",
+      "shape": "B=4, K=513, N=131, G=64, asym",
+      "gqaRatio": "—",
+      "regime": "extreme",
+      "isEdge": true,
+      "tolerance": "SwiGLU & GEMV ≤ 3e-3·(|ref|+1)",
+      "featureTag": "Extreme weights"
+    }
+  ]
+}
