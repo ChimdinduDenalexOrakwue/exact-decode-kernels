@@ -180,13 +180,18 @@ def triton_rmsnorm_rope_kv_quant(
     Mutates k_cache_i8, v_cache_i8, k_scale_cache, v_scale_cache in place at `positions`
     and returns rotated+normalized `q_out` with the same shape and dtype as `q`.
     """
-    assert q.is_cuda and k.is_cuda and v.is_cuda
-    assert q.ndim == 3 and k.ndim == 3 and v.ndim == 3
+    if not (q.is_cuda and k.is_cuda and v.is_cuda):
+        raise AssertionError("triton_rmsnorm_rope_kv_quant requires CUDA tensors")
+    if not (q.ndim == 3 and k.ndim == 3 and v.ndim == 3):
+        raise AssertionError("triton_rmsnorm_rope_kv_quant requires 3D q, k, v tensors")
     B, H_q, D = q.shape
     B_k, H_kv, D_k = k.shape
-    assert B == B_k and D == D_k and D % 2 == 0
-    assert k_cache_i8.dtype == torch.int8 and v_cache_i8.dtype == torch.int8
-    assert k_scale_cache.dtype == torch.float32 and v_scale_cache.dtype == torch.float32
+    if not (B == B_k and D == D_k and D % 2 == 0):
+        raise AssertionError(f"Incompatible shapes or odd D: q={q.shape}, k={k.shape}")
+    if not (k_cache_i8.dtype == torch.int8 and v_cache_i8.dtype == torch.int8):
+        raise AssertionError("k_cache_i8 and v_cache_i8 must have dtype torch.int8")
+    if not (k_scale_cache.dtype == torch.float32 and v_scale_cache.dtype == torch.float32):
+        raise AssertionError("k_scale_cache and v_scale_cache must have dtype torch.float32")
 
     q_c = q.contiguous()
     k_c = k.contiguous()

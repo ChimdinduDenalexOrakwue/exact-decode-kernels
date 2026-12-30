@@ -7,7 +7,7 @@
     <title>Exact Decode Kernels — Triton &amp; Metal LLM Roofline Workbench</title>
     <meta
       name="description"
-      content="Three fused Triton/CUDA and Apple Metal 3.1 kernels for LLM decoding: 242.8 GB/s (100.3% STREAM copy) on Tesla T4, 394.8 GB/s (102.4% STREAM copy) on Apple M4 Max, and 24/24 FP64 parity shapes."
+      content="Interactive GPU memory roofline, single-pass fusion diagrams, and 64-bit numerical accuracy explorer for NVIDIA Triton and Apple Metal language-model decode kernels."
     />
     <meta
       name="robots"
@@ -20,7 +20,7 @@
     <meta property="og:title" content="Exact Decode Kernels — Triton &amp; Metal LLM Roofline Workbench" />
     <meta
       property="og:description"
-      content="Fused RMSNorm+RoPE+INT8 KV scatter, Split-KV INT8 GQA decode, and W4A16 SwiGLU GEMV benchmarked on NVIDIA Tesla T4 and Apple M4 Max against FP64 references across 24 shapes."
+      content="Three fused GPU kernels for language-model decoding—normalization with 8-bit cache packing, 8-bit attention, and 4-bit feed-forward math—benchmarked on NVIDIA Tesla T4 and Apple M4 Max across 24 verified shapes."
     />
     <meta property="og:image" content="https://exact-decode-kernels.pages.dev/og-image.png" />
     <meta property="og:image:width" content="1200" />
@@ -33,7 +33,7 @@
     <meta name="twitter:title" content="Exact Decode Kernels — Triton &amp; Metal LLM Roofline Workbench" />
     <meta
       name="twitter:description"
-      content="Hardware roofline, DRAM traffic fusion, and 24/24 FP64 parity matrix for fused Triton/CUDA and Metal 3.1 LLM decode kernels."
+      content="GPU memory roofline, single-pass fusion savings, and 24/24 accuracy checks for fused NVIDIA Triton and Apple Metal language-model kernels."
     />
     <meta name="twitter:image" content="https://exact-decode-kernels.pages.dev/og-image.png" />
     <meta
@@ -49,7 +49,7 @@
             "@id": "https://exact-decode-kernels.pages.dev/#website",
             "url": "https://exact-decode-kernels.pages.dev/",
             "name": "Exact Decode Kernels — Triton & Metal LLM Roofline Workbench",
-            "description": "Hardware roofline, memory-traffic fusion, and 24-shape FP64 parity workbench for fused Triton/CUDA and Apple Metal 3.1 LLM decode kernels.",
+            "description": "Interactive memory roofline, fusion traffic, and 24-shape accuracy workbench for fused NVIDIA Triton and Apple Metal language-model decode kernels.",
             "inLanguage": "en",
             "author": {
               "@id": "https://orcid.org/0009-0003-9851-042X"
@@ -62,7 +62,7 @@
             "url": "https://exact-decode-kernels.pages.dev/",
             "applicationCategory": "ScientificApplication",
             "operatingSystem": "Any",
-            "description": "Interactive hardware roofline and FP64 parity workbench for three fused LLM decode kernels (RMSNorm+RoPE+INT8 KV scatter, Split-KV INT8 GQA decode, W4A16 SwiGLU GEMV) reaching 242.8 GB/s (100.3% STREAM copy) on NVIDIA Tesla T4 and 394.8 GB/s (102.4% STREAM copy) on Apple M4 Max across 24 verified edge-case tensor shapes.",
+            "description": "Interactive hardware roofline, memory-fusion diagrams, and 64-bit accuracy workbench for fused NVIDIA Triton and Apple Metal language-model decode kernels.",
             "image": "https://exact-decode-kernels.pages.dev/og-image.png",
             "license": "https://opensource.org/licenses/MIT",
             "codeRepository": "https://github.com/ChimdinduDenalexOrakwue/exact-decode-kernels",
@@ -97,15 +97,17 @@
       <main style="max-width:760px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;line-height:1.6;color:#14181f">
         <h1>Exact GPU Decode Kernels</h1>
         <p>
-          Three fused Triton/CUDA and Apple Metal 3.1 kernels for memory-bandwidth-bound LLM
-          decoding: RMSNorm + NeoX RoPE + INT8 KV scatter, Split-KV INT8 GQA decode attention, and
-          W4A16 groupwise INT4 SwiGLU GEMV.
+          When a language model generates one word at a time, the GPU spends most of its time
+          waiting for data from memory rather than doing math. These three fused NVIDIA Triton and
+          Apple Metal 3.1 kernels combine extra memory passes into a single on-chip pass:
+          normalization with 8-bit cache packing, 8-bit decode attention, and 4-bit SwiGLU
+          feed-forward math.
         </p>
         <ul>
-          <li>NVIDIA Tesla T4 (SM75, Triton 3.8): 242.8 GB/s achieved on Llama3-8B W4A16 MLP B=1 (100.3% of 242.1 GB/s empirical STREAM copy; 75.9% of 320.0 GB/s peak; 92.72x vs PyTorch eager).</li>
-          <li>Apple M4 Max (40-core GPU, Metal 3.1): 394.8 GB/s achieved on Llama3-70B W4A16 MLP B=1 (102.4% of 385.5 GB/s empirical STREAM copy; 72.3% of 546.0 GB/s peak; 260.63x wall vs PyTorch MPS eager).</li>
-          <li>Numerical parity: 24/24 edge-case tensor shapes verified against exact FP64 references on both Metal and Triton with 0 NaN/Inf.</li>
-          <li>Cold-cache methodology: 128 MiB L2 (CUDA) and 128 MiB SLC (Metal) cache flush before every timed iteration.</li>
+          <li>Memory-bound decoding: combines normalization, attention, and quantized feed-forward passes into single on-chip GPU kernels to cut wasted main-memory round-trips.</li>
+          <li>Hardware roofline explorer: compares achieved bandwidth against measured STREAM copy ceilings on NVIDIA Tesla T4 (Triton) and Apple M4 Max (Metal).</li>
+          <li>Numerical accuracy checks: verifies regular and edge-case tensor shapes against 64-bit floating-point references with zero NaN or infinity errors.</li>
+          <li>Cold-cache timing: every timed run flushes GPU cache beforehand so measurements reflect true main-memory speed.</li>
         </ul>
         <nav aria-label="Related resources">
           <a href="https://denalex-computational-science.pages.dev/">Research Hub</a> ·

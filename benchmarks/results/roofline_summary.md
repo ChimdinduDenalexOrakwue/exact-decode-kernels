@@ -40,35 +40,35 @@ All latency measurements use cold-cache flushing (128 MiB L2 flush on NVIDIA CUD
 ## 2. Apple Silicon Custom Metal Shaders (Apple M4 Max)
 
 - **GPU:** `Apple M4 Max (40-core GPU, 128 GB Unified Memory)` (macOS 27.2.1 (arm64))
-- **Stack:** `Apple metal version 32023.921 (metalfe-32023.921.6)`, PyTorch MPS `2.7.1`
-- **Roofline Peak:** `546.0 GB/s` theoretical | `385.5 GB/s` empirical STREAM copy (with 128 MiB SLC flush)
+- **Stack:** `Apple metal version 32023.922 (metalfe-32023.922.4)`, PyTorch MPS `2.7.1`
+- **Roofline Peak:** `546.0 GB/s` theoretical | `405.9 GB/s` empirical STREAM copy (with 128 MiB SLC flush)
 - **Timing note:** Metal reports both hardware GPU execution time (`GPUStartTime`/`GPUEndTime`, used for achieved GB/s) and end-to-end host-synchronized wall time (`Metal Wall`, directly apples-to-apples with PyTorch MPS `torch.mps.synchronize()` wall time).
 
 ### Kernel 1: Fused RMSNorm + RoPE + INT8 KV-Cache Write (Metal)
 
 | Config | Metal GPU (ms) | Metal Wall (ms) | Achieved BW (GB/s) | PyTorch MPS Eager (ms) | Speedup (GPU) | Speedup (Wall) | Max Q Err |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Llama3-8B B=1 | 0.0075 | 0.1064 | 3.1 | 2.2462 | **300.30x** | **21.11x** | 1.22e-04 |
-| Llama3-8B B=16 | 0.0078 | 0.1398 | 47.1 | 2.0628 | **265.49x** | **14.76x** | 1.95e-03 |
-| Llama3-70B B=16 | 0.0091 | 0.1320 | 69.2 | 2.1330 | **234.92x** | **16.16x** | 9.77e-04 |
-| Qwen3/Gemma3 B=64 D=256 | 0.0177 | 0.1750 | 165.0 | 2.4351 | **137.50x** | **13.92x** | 9.77e-04 |
+| Llama3-8B B=1 | 0.0070 | 0.3282 | 3.3 | 4.3177 | **616.81x** | **13.16x** | 1.22e-04 |
+| Llama3-8B B=16 | 0.0079 | 0.1963 | 46.5 | 4.3825 | **556.16x** | **22.33x** | 1.95e-03 |
+| Llama3-70B B=16 | 0.0093 | 0.3528 | 67.3 | 3.8448 | **412.09x** | **10.90x** | 9.77e-04 |
+| Qwen3/Gemma3 B=64 D=256 | 0.0171 | 0.2348 | 170.8 | 5.5645 | **325.41x** | **23.70x** | 9.77e-04 |
 
 ### Kernel 2: Fused Split-KV GQA Decode Attention with INT8 KV Cache (Metal)
 
 | Config | Metal Wall (ms) | Metal GPU (ms) | Achieved BW (GB/s) | % Peak / % STREAM | MPS INT8+SDPA (ms) | MPS FP16 SDPA (ms) | vs INT8+SDPA (Wall / GPU) | vs FP16 SDPA (Wall / GPU) | Max Err |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Llama3-8B B=1 S=4096 | 0.2283 | 0.0942 | 92.0 | 16.9% / 23.9% | 2.2603 | 1.9348 | **9.90x** / 23.99x | **8.48x** / 20.53x | 1.22e-04 |
-| Llama3-8B B=1 S=16384 | 0.4822 | 0.3254 | 106.4 | 19.5% / 27.6% | 7.5985 | 6.8133 | **15.76x** / 23.35x | **14.13x** / 20.94x | 2.44e-04 |
-| Llama3-70B B=1 S=8192 (8:1) | 0.4858 | 0.3353 | 51.7 | 9.5% / 13.4% | 7.9643 | 7.3368 | **16.40x** / 23.75x | **15.10x** / 21.88x | 4.88e-04 |
-| Llama3-8B B=8 S=4096 | 0.8396 | 0.6796 | 102.0 | 18.7% / 26.5% | 15.8765 | 15.4718 | **18.91x** / 23.36x | **18.43x** / 22.77x | 2.44e-04 |
-| Gemma3 B=4 S=4096 D=256 | 0.4824 | 0.3014 | 113.3 | 20.8% / 29.4% | 8.5532 | 8.1020 | **17.73x** / 28.38x | **16.79x** / 26.89x | 1.22e-04 |
+| Llama3-8B B=1 S=4096 | 0.3134 | 0.0526 | 164.7 | 30.2% / 40.6% | 2.9315 | 2.5662 | **9.35x** / 55.70x | **8.19x** / 48.76x | 9.77e-04 |
+| Llama3-8B B=1 S=16384 | 0.4780 | 0.1403 | 246.8 | 45.2% / 60.8% | 8.6277 | 9.7964 | **18.05x** / 61.50x | **20.49x** / 69.83x | 2.44e-04 |
+| Llama3-70B B=1 S=8192 (8:1) | 0.3285 | 0.0871 | 199.0 | 36.4% / 49.0% | 13.1928 | 14.5830 | **40.16x** / 151.43x | **44.39x** / 167.39x | 4.88e-04 |
+| Llama3-8B B=8 S=4096 | 0.4803 | 0.2290 | 302.8 | 55.5% / 74.6% | 27.3197 | 26.0202 | **56.88x** / 119.30x | **54.17x** / 113.63x | 4.88e-04 |
+| Gemma3 B=4 S=4096 D=256 | 0.3267 | 0.1379 | 247.6 | 45.3% / 61.0% | 13.8844 | 11.9172 | **42.50x** / 100.67x | **36.48x** / 86.41x | 4.88e-04 |
 
 ### Kernel 3: Fused W4A16 Groupwise INT4 Dequant-GEMV + SwiGLU MLP (Metal)
 
 | Config | Metal Wall (ms) | Metal GPU (ms) | Achieved BW (GB/s) | % Peak / % STREAM | MPS W4A16 Eager (ms) | MPS FP16 MLP (ms) | vs W4A16 Eager (Wall / GPU) | vs FP16 MLP (Wall / GPU) | Max Err |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Llama3-8B MLP B=1 | 0.3510 | 0.2188 | 285.3 | 52.2% / 74.0% | 56.7820 | 0.9512 | **161.78x** / 259.48x | **2.71x** / 4.35x | 0.00e+00 |
-| Llama3-8B MLP B=4 | 0.4514 | 0.3264 | 191.6 | 35.1% / 49.7% | 58.5043 | 1.0875 | **129.61x** / 179.25x | **2.41x** / 3.33x | 0.00e+00 |
-| Llama3-8B MLP B=8 | 0.6518 | 0.5145 | 121.8 | 22.3% / 31.6% | 57.8723 | 0.9782 | **88.79x** / 112.47x | **1.50x** / 1.90x | 2.00e-06 |
-| Llama3-70B MLP B=1 | 0.8760 | 0.6323 | 394.8 | 72.3% / 102.4% | 228.3069 | 2.9345 | **260.63x** / 361.09x | **3.35x** / 4.64x | 0.00e+00 |
-| Qwen3-32B MLP B=1 | 0.5314 | 0.3655 | 381.1 | 69.8% / 98.9% | 126.4898 | 1.8281 | **238.04x** / 346.04x | **3.44x** / 5.00x | 0.00e+00 |
+| Llama3-8B MLP B=1 | 0.4465 | 0.1903 | 328.1 | 60.1% / 80.8% | 62.0387 | 1.5044 | **138.93x** / 326.09x | **3.37x** / 7.91x | 0.00e+00 |
+| Llama3-8B MLP B=4 | 0.4592 | 0.2193 | 285.2 | 52.2% / 70.3% | 61.5314 | 1.4978 | **133.99x** / 280.65x | **3.26x** / 6.83x | 4.00e-06 |
+| Llama3-8B MLP B=8 | 0.5154 | 0.2537 | 247.0 | 45.2% / 60.9% | 62.2804 | 1.8055 | **120.83x** / 245.44x | **3.50x** / 7.12x | 4.00e-06 |
+| Llama3-70B MLP B=1 | 0.9407 | 0.6319 | 395.0 | 72.3% / 97.3% | 245.0298 | 3.8059 | **260.47x** / 387.75x | **4.05x** / 6.02x | 0.00e+00 |
+| Qwen3-32B MLP B=1 | 0.9945 | 0.3743 | 372.3 | 68.2% / 91.7% | 130.7562 | 3.7930 | **131.48x** / 349.38x | **3.81x** / 10.14x | 0.00e+00 |

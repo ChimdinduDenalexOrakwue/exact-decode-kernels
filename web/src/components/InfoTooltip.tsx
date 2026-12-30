@@ -25,6 +25,25 @@ export function InfoTooltip({
 
   const open = hovered || focused || pinned;
 
+  useEffect(() => {
+    const onOtherOpen = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (id !== tipId) {
+        setPinned(false);
+        setHovered(false);
+        setFocused(false);
+      }
+    };
+    window.addEventListener('info-tooltip-open', onOtherOpen);
+    return () => window.removeEventListener('info-tooltip-open', onOtherOpen);
+  }, [tipId]);
+
+  useEffect(() => {
+    if (open) {
+      window.dispatchEvent(new CustomEvent('info-tooltip-open', { detail: tipId }));
+    }
+  }, [open, tipId]);
+
   useLayoutEffect(() => {
     if (!open) return;
 

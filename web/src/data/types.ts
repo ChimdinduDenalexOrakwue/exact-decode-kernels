@@ -93,6 +93,89 @@ export interface ParityCase {
   featureTag: string;
 }
 
+export interface E2eModelGeometry {
+  d_model: number;
+  n_q: number;
+  n_kv: number;
+  d_head: number;
+  q_dim: number;
+  d_ff: number;
+  G: number;
+}
+
+export interface E2ePointMetrics {
+  metalGpuTokS: number;
+  metalWallTokS: number;
+  mlxFp16KvTokS: number;
+  mlxInt8KvTokS: number;
+  speedupWallVsMlxFp16: number;
+  speedupWallVsMlxInt8: number;
+  metalLogicalKvBytes: number;
+  metalResidentKvBytes: number;
+  mlxInt8LogicalKvBytes: number;
+  mlxInt8ResidentKvBytes: number;
+  mlxFp16LogicalKvBytes: number;
+  mlxFp16ResidentKvBytes: number;
+}
+
+export interface W4a16DistributionCheck {
+  label: string;
+  sample_words: number;
+  metal_topbit_count: number;
+  metal_topbit_rate: number;
+  metal_lane7_unique_nibbles: number;
+  mlx_topbit_count: number | null;
+  mlx_topbit_rate: number | null;
+  mlx_lane7_unique_nibbles: number | null;
+  matched_distribution_verified: boolean;
+}
+
+export interface E2eDecodeSummary {
+  mlxVersion: string;
+  streamCopyBeforeGbS: number;
+  streamCopyAfterGbS: number;
+  hiddenStateReplayMode: string;
+  maxHInDriftAcrossAllPoints: number;
+  maxMetalVsMlxH0DiffAcrossAllPoints: number;
+  allH0Sha256Match: boolean;
+  int8KvScaleDtypes: {
+    metalGraph: string;
+    mlxInt8Kv: string;
+  };
+  w4a16DistributionChecks: {
+    llama3_8b: W4a16DistributionCheck;
+    qwen3_32b: W4a16DistributionCheck;
+  };
+  multiReplayCheck: {
+    replaysExecuted: number;
+    maxHInDriftVsH0: number;
+    maxHOutReplayDrift: number;
+    metalVsMlxInt8MaxAbsErr: number;
+  };
+  llama3_8b: {
+    totalLayers: number;
+    residentLayers: number;
+    kvRingBufferReuse: boolean;
+    geometry: E2eModelGeometry;
+    logicalWeightBytes: number;
+    residentWeightBytes: number;
+    b8s16k: E2ePointMetrics;
+  };
+  qwen3_32b: {
+    totalLayers: number;
+    residentLayers: number;
+    kvRingBufferReuse: boolean;
+    ringBufferCycles: number;
+    ringBufferDisclosure: string;
+    geometry: E2eModelGeometry;
+    oneLayerFp64MaxErr: number;
+    oneLayerMetalVsMlxInt8Err: number;
+    logicalWeightBytes: number;
+    residentWeightBytes: number;
+    b8s16k: E2ePointMetrics;
+  };
+}
+
 export interface KernelsData {
   summary: {
     kernelCount: number;
@@ -108,6 +191,7 @@ export interface KernelsData {
   hardware: Record<HardwareId, HardwareDataset>;
   fusionPipelines: FusionPipeline[];
   parityCases: ParityCase[];
+  e2eDecode: E2eDecodeSummary;
 }
 
 export const RESEARCH_HUB_URL = 'https://denalex-computational-science.pages.dev/';

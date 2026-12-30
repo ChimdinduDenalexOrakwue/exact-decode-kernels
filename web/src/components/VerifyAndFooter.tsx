@@ -1,10 +1,15 @@
 import { useState } from 'react';
+import rawData from '../data/kernelsData.json';
 import {
+  formatBytes,
   GITHUB_REPO_URL,
   ORCID_URL,
-  RESEARCH_HUB_URL,
+  type KernelsData,
 } from '../data/types.ts';
-import { CheckIcon, ClipboardIcon, GitHubIcon, GridIcon } from './Icons.tsx';
+import { CheckIcon, ClipboardIcon, GitHubIcon, OrcidIcon } from './Icons.tsx';
+import { FooterSuiteNav } from './ProjectSwitcher.tsx';
+
+const data = rawData as KernelsData;
 
 type VerifyTab = 'verify' | 'pytest' | 'install';
 type CopyState = 'idle' | 'copied' | 'failed';
@@ -49,7 +54,7 @@ export function VerifyAndFooter() {
         <div className="container">
           <div className="verify-grid">
             <div className="verify-console-col">
-              <h2 className="section-title">Install &amp; Verify</h2>
+              <h2 className="section-title">Verify</h2>
               <div className="console-box">
                 <div className="console-tabs-bar">
                   <div className="console-tabs" role="tablist" aria-label="Verification commands">
@@ -63,7 +68,7 @@ export function VerifyAndFooter() {
                         setCopyState('idle');
                       }}
                     >
-                      verify_kernels.py
+                      CLI
                     </button>
                     <button
                       type="button"
@@ -75,7 +80,7 @@ export function VerifyAndFooter() {
                         setCopyState('idle');
                       }}
                     >
-                      pytest (24/24)
+                      pytest
                     </button>
                     <button
                       type="button"
@@ -87,7 +92,7 @@ export function VerifyAndFooter() {
                         setCopyState('idle');
                       }}
                     >
-                      pip install
+                      pip
                     </button>
                   </div>
 
@@ -122,25 +127,31 @@ export function VerifyAndFooter() {
             <div className="verify-notes-col">
               <details className="notes-drawer">
                 <summary className="notes-summary">
-                  <span>Method &amp; hardware notes</span>
+                  <span>Notes</span>
                   <span className="notes-chevron mono" aria-hidden="true">+</span>
                 </summary>
                 <div className="notes-body">
                   <ul className="notes-list">
                     <li>
-                      <strong>Cache flush:</strong> Every timed run flushes 128 MiB of L2 (Tesla T4) or SLC (M4 Max) before each iteration.
+                      <strong>Cold-cache timing:</strong> Before every timed pass, we flush 128 MiB of GPU cache (L2 on Tesla T4, system cache on M4 Max) so results measure real main-memory speed rather than cached repeats.
                     </li>
                     <li>
-                      <strong>STREAM copy:</strong> Empirical bandwidth measures direct global-memory copy (242.1 GB/s on T4; 385.5 GB/s on M4 Max).
+                      <strong>STREAM copy speed:</strong> STREAM measures the fastest real-world rate a chip can copy raw bytes across GPU memory ({data.summary.t4StreamCopyGbS.toFixed(1)} GB/s on Tesla T4 and {data.summary.m4StreamCopyGbS.toFixed(1)} GB/s on M4 Max), which is the practical ceiling below theoretical specs.
                     </li>
                     <li>
-                      <strong>SM75 vs SM80+:</strong> Triton 3.8 does not lower FP16 <code className="inline-code">tl.dot</code> to SM75 WMMA, so T4 runs a zero-dot FMA path (100.3% STREAM at B=1; compute-bound at B=4/16 vs cuBLAS FP16). SM80+ GPUs dispatch Tensor-Core <code className="inline-code">tl.dot</code>.
+                      <strong>Older vs. newer NVIDIA GPUs:</strong> Because Triton 3.8 does not use Tensor Cores on older Turing chips (Tesla T4), T4 runs a standard multiply-add path that saturates memory at batch size 1 (100.3% of STREAM) while becoming compute-limited at batch sizes 4 and 16. Newer Ampere and Hopper GPUs (SM80+) automatically use Tensor Cores.
                     </li>
                     <li>
-                      <strong>Metal timing:</strong> Achieved GB/s uses hardware <code className="inline-code">GPUStartTime</code>/<code className="inline-code">GPUEndTime</code>; MPS speedups compare end-to-end synchronized Wall time.
+                      <strong>How Apple Metal is timed:</strong> Bandwidth numbers use exact GPU hardware start/end timestamps, while speedups against PyTorch MPS compare full end-to-end wall clock time.
                     </li>
                     <li>
-                      <strong>Numeric safety:</strong> Kernel 1 uses 3-regime FP32 inverse-RMS and round-to-even INT8 quantization; all 24 shapes match FP64 references with zero NaN/Inf.
+                      <strong>Numerical accuracy:</strong> Normalization and 8-bit cache packing compute reciprocal square roots in 32-bit math with round-to-even quantization. All 24 regular and edge-case shapes match 64-bit references with zero NaN or infinity errors.
+                    </li>
+                    <li>
+                      <strong>Full-model comparison against MLX {data.e2eDecode.mlxVersion}:</strong> Both our Metal graph runner and Apple’s MLX receive the exact same 16-bit input tensor (<code className="inline-code">0.0</code> difference and matching SHA-256 across all 24 points, with zero in-place input drift) and matched uniform 4-bit weight distributions. Our Metal INT8 cache stores scales in {data.e2eDecode.int8KvScaleDtypes.metalGraph} while MLX stores scales in {data.e2eDecode.int8KvScaleDtypes.mlxInt8Kv}, reflected directly in reported memory sizes.
+                    </li>
+                    <li>
+                      <strong>Full layers vs. cycled layers (Llama-3 8B &amp; Qwen-3 32B):</strong> Llama-3 8B holds all {data.e2eDecode.llama3_8b.totalLayers} distinct layers in memory ({formatBytes(data.e2eDecode.llama3_8b.logicalWeightBytes)} weights; at batch 8 and 16k context, {data.e2eDecode.llama3_8b.b8s16k.metalWallTokS.toFixed(1)} tok/s wall speed, {data.e2eDecode.llama3_8b.b8s16k.speedupWallVsMlxFp16.toFixed(2)}× vs. MLX 16-bit cache). For the larger 64-layer Qwen-3 32B model ({formatBytes(data.e2eDecode.qwen3_32b.logicalWeightBytes)} total logical weights), our benchmark cycles {data.e2eDecode.qwen3_32b.residentLayers} cold resident layers {data.e2eDecode.qwen3_32b.ringBufferCycles}× to fit laptop memory ({formatBytes(data.e2eDecode.qwen3_32b.residentWeightBytes)} resident weights; {data.e2eDecode.qwen3_32b.b8s16k.metalWallTokS.toFixed(1)} tok/s at batch 8 and 16k context, {data.e2eDecode.qwen3_32b.b8s16k.speedupWallVsMlxFp16.toFixed(2)}× vs. MLX 16-bit cache).
                     </li>
                   </ul>
                 </div>
@@ -152,43 +163,28 @@ export function VerifyAndFooter() {
 
       <footer className="site-footer">
         <div className="container">
-          <div className="footer-row">
-            <div className="footer-author">
-              <strong>Chimdindu Denalex Orakwue</strong>
-              <span className="footer-dot" aria-hidden="true">·</span>
-              <a
-                href={ORCID_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="footer-inline-link mono"
-              >
-                ORCID 0009-0003-9851-042X
-              </a>
-              <span className="footer-dot" aria-hidden="true">·</span>
-              <span>MIT</span>
-            </div>
-
-            <div className="footer-links">
-              <a
-                href={RESEARCH_HUB_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="footer-icon-link"
-              >
-                <GridIcon color="currentColor" />
-                <span>Research Hub</span>
-              </a>
-              <span className="footer-vrule" aria-hidden="true" />
-              <a
-                href={GITHUB_REPO_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="footer-icon-link"
-              >
-                <GitHubIcon />
-                <span>GitHub</span>
-              </a>
-            </div>
+          <FooterSuiteNav currentId="kernels" />
+          <div className="footer-ants-row">
+            <a
+              href={GITHUB_REPO_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="footer-icon-link"
+            >
+              <GitHubIcon />
+              <span>GitHub</span>
+            </a>
+            <span className="footer-vrule" aria-hidden="true" />
+            <a
+              href={ORCID_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="footer-icon-link"
+              title="ORCID 0009-0003-9851-042X — Chimdindu Denalex Orakwue"
+            >
+              <OrcidIcon />
+              <span>ORCID</span>
+            </a>
           </div>
         </div>
       </footer>

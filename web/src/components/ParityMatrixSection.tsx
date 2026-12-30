@@ -10,6 +10,7 @@ type RegimeFilter = 'all' | 'edge';
 export function ParityMatrixSection() {
   const [kernelFilter, setKernelFilter] = useState<KernelFilter>('k3');
   const [regimeFilter, setRegimeFilter] = useState<RegimeFilter>('all');
+  const [expanded, setExpanded] = useState(true);
 
   const rows = useMemo(() => {
     return data.parityCases.filter((c) => {
@@ -19,22 +20,21 @@ export function ParityMatrixSection() {
     });
   }, [kernelFilter, regimeFilter]);
 
+  const visibleRows = expanded || kernelFilter === 'all' || regimeFilter === 'edge' ? rows : rows.slice(0, 4);
+
   return (
     <section id="parity" className="band-section">
       <div className="container">
         <div className="section-head">
           <div>
             <h2 className="section-title">
-              FP64 Parity Matrix
+              FP64 Parity
               <InfoTooltip
                 ariaLabel="FP64 parity suite scope"
-                title="24/24 Verified Shapes"
-                content="Both test_parity_metal.py and test_parity_triton.py test these exact 24 tensor shapes against the FP64 reference oracle in reference.py: K1 (Q ≤ 2e-3·(|ref|+1), scale ≤ 2e-5, ≤ 1 LSB), K2 (O ≤ 3e-3·(|ref|+1), 0 NaN/Inf), K3 (SwiGLU & GEMV ≤ 3e-3·(|ref|+1))."
+                title="Checking Numerical Accuracy"
+                content="Faster low-bit GPU kernels must still match standard math. Both Apple Metal and NVIDIA Triton kernels are checked against high-precision 64-bit reference code across regular and edge-case tensor shapes, with zero NaN or infinity errors."
               />
             </h2>
-            <p className="section-sub">
-              24 edge-case shapes verified against FP64 references on Metal and Triton.
-            </p>
           </div>
 
           <div className="parity-controls">
@@ -44,28 +44,28 @@ export function ParityMatrixSection() {
                 className={`pill-btn${kernelFilter === 'all' ? ' active' : ''}`}
                 onClick={() => setKernelFilter('all')}
               >
-                All ({data.summary.parityCaseCount})
+                All
               </button>
               <button
                 type="button"
                 className={`pill-btn${kernelFilter === 'k1' ? ' active' : ''}`}
                 onClick={() => setKernelFilter('k1')}
               >
-                K1 ({data.summary.parityBreakdown.k1})
+                K1
               </button>
               <button
                 type="button"
                 className={`pill-btn${kernelFilter === 'k2' ? ' active' : ''}`}
                 onClick={() => setKernelFilter('k2')}
               >
-                K2 ({data.summary.parityBreakdown.k2})
+                K2
               </button>
               <button
                 type="button"
                 className={`pill-btn${kernelFilter === 'k3' ? ' active' : ''}`}
                 onClick={() => setKernelFilter('k3')}
               >
-                K3 ({data.summary.parityBreakdown.k3})
+                K3
               </button>
             </div>
 
@@ -89,24 +89,18 @@ export function ParityMatrixSection() {
         </div>
 
         <div className="card parity-card">
-          <div className="parity-bounds-bar mono">
-            <span>K1: Q≤2e-3 · scale≤2e-5 · ≤1 LSB</span>
-            <span>K2: O≤3e-3 · 0 NaN/Inf</span>
-            <span>K3: SwiGLU+GEMV≤3e-3</span>
-          </div>
-
           <div className="table-scroll">
             <table className="parity-table">
               <thead>
                 <tr>
                   <th>ID</th>
-                  <th>Tensor Shape</th>
+                  <th>Shape</th>
                   <th>Case</th>
-                  <th className="num">Metal &amp; Triton</th>
+                  <th className="num">Status</th>
                 </tr>
               </thead>
               <tbody>
-                {rows.map((c) => (
+                {visibleRows.map((c) => (
                   <tr key={c.id}>
                     <td className="mono id-cell">{c.id}</td>
                     <td className="mono shape-cell">{c.shape}</td>
@@ -123,6 +117,17 @@ export function ParityMatrixSection() {
               </tbody>
             </table>
           </div>
+          {rows.length > 4 && kernelFilter !== 'all' && regimeFilter === 'all' && (
+            <div className="parity-bounds-bar">
+              <button
+                type="button"
+                className="pill-btn mono"
+                onClick={() => setExpanded((v) => !v)}
+              >
+                {expanded ? 'Show 4' : `All ${rows.length}`}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </section>

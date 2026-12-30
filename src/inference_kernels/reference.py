@@ -58,7 +58,8 @@ def _apply_neox_rope_np(
         positions: [B] integer indices into cos/sin.
     """
     d = x.shape[-1]
-    assert d % 2 == 0, f"RoPE requires even head_dim, got {d}"
+    if d % 2 != 0:
+        raise AssertionError(f"RoPE requires even head_dim, got {d}")
     half = d // 2
     x64 = x.astype(np.float64, copy=False)
     c = cos[positions].astype(np.float64)[:, None, :]  # [B, 1, D/2]
@@ -161,7 +162,8 @@ def ref_rmsnorm_rope_kv_quant_torch(
     eps: float = 1e-6,
 ) -> Tuple["torch.Tensor", "torch.Tensor", "torch.Tensor", "torch.Tensor", "torch.Tensor"]:
     """Exact FP64 PyTorch reference for Kernel 1 (CPU FP64 oracle)."""
-    assert HAS_TORCH
+    if not HAS_TORCH:
+        raise AssertionError("PyTorch is required for ref_rmsnorm_rope_kv_quant_torch")
     dev = q.device
     dtype = q.dtype
 
@@ -233,7 +235,8 @@ def eager_rmsnorm_rope_kv_quant_torch(
     eps: float = 1e-6,
 ) -> "torch.Tensor":
     """Unfused PyTorch eager baseline (runs on GPU/MPS/CUDA, mutates caches in place)."""
-    assert HAS_TORCH
+    if not HAS_TORCH:
+        raise AssertionError("PyTorch is required for eager_rmsnorm_rope_kv_quant_torch")
     qf = q.float()
     kf = k.float()
     vf = v.float()
@@ -302,7 +305,8 @@ def ref_gqa_decode_int8_kv_np(
     """
     B, H_q, D = q.shape
     B2, H_kv, max_seq, D2 = k_cache_i8.shape
-    assert B == B2 and D == D2 and H_q % H_kv == 0
+    if not (B == B2 and D == D2 and H_q % H_kv == 0):
+        raise AssertionError(f"Incompatible GQA shapes: q={q.shape}, k_cache_i8={k_cache_i8.shape}")
     group = H_q // H_kv
     scale = (1.0 / math.sqrt(D)) if sm_scale is None else float(sm_scale)
 
@@ -342,7 +346,8 @@ def ref_gqa_decode_int8_kv_torch(
     sm_scale: Optional[float] = None,
 ) -> "torch.Tensor":
     """Exact FP64 CPU reference for Kernel 2."""
-    assert HAS_TORCH
+    if not HAS_TORCH:
+        raise AssertionError("PyTorch is required for ref_gqa_decode_int8_kv_torch")
     out_np = ref_gqa_decode_int8_kv_np(
         q.detach().cpu().float().numpy(),
         k_cache_i8.detach().cpu().numpy(),
@@ -367,7 +372,8 @@ def eager_gqa_decode_int8_kv_torch(
     use_sdpa: bool = True,
 ) -> "torch.Tensor":
     """PyTorch baseline: HBM INT8->FP16 dequantization + GQA SDPA (or eager matmul+softmax)."""
-    assert HAS_TORCH
+    if not HAS_TORCH:
+        raise AssertionError("PyTorch is required for eager_gqa_decode_int8_kv_torch")
     B, H_q, D = q.shape
     H_kv = k_cache_i8.shape[1]
     group = H_q // H_kv
@@ -410,9 +416,11 @@ def pack_w4a16_groupwise(
         scales:   [N, num_groups] float16 where num_groups = ceil(K / group_size).
         zeros:    [N, num_groups] float16 (dequant formula: (float(q) - zero) * scale).
     """
-    assert w_fp32.ndim == 2
+    if w_fp32.ndim != 2:
+        raise AssertionError(f"Expected 2D weight matrix, got shape {w_fp32.shape}")
     N, K = w_fp32.shape
-    assert group_size >= 8 and group_size % 8 == 0, f"group_size must be a multiple of 8, got {group_size}"
+    if not (group_size >= 8 and group_size % 8 == 0):
+        raise AssertionError(f"group_size must be a multiple of 8, got {group_size}")
 
     num_groups = (K + group_size - 1) // group_size
     k_padded = ((K + 7) // 8) * 8
@@ -535,7 +543,8 @@ def eager_w4a16_swiglu_torch(
     group_size: int = 128,
 ) -> "torch.Tensor":
     """Unfused PyTorch eager baseline: unpack INT4->FP16 in HBM + linear + SiLU * up."""
-    assert HAS_TORCH
+    if not HAS_TORCH:
+        raise AssertionError("PyTorch is required for eager_w4a16_swiglu_torch")
     B, K = x.shape
     N, k_packed = w_gate_packed.shape
     shifts = torch.arange(0, 32, 4, device=x.device, dtype=torch.int32)

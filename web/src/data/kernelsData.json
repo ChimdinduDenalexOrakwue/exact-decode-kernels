@@ -10,9 +10,9 @@
     "t4PeakGbS": 242.78,
     "t4PeakPctStream": 100.27,
     "t4StreamCopyGbS": 242.13,
-    "m4PeakGbS": 394.82,
-    "m4PeakPctStream": 102.42,
-    "m4StreamCopyGbS": 385.5
+    "m4PeakGbS": 395.04,
+    "m4PeakPctStream": 97.33,
+    "m4StreamCopyGbS": 405.87
   },
   "hardware": {
     "t4": {
@@ -778,17 +778,17 @@
       "backendLabel": "Metal 3.1 Shaders",
       "archTag": "40-Core GPU · 128 GB Unified",
       "memoryKind": "Unified Memory",
-      "stack": "Metal 32023.921 · macOS 27.2.1 (arm64) · PyTorch 2.7.1 MPS",
+      "stack": "Metal 32023.922 · macOS 27.2.1 (arm64) · PyTorch 2.7.1 MPS",
       "theoreticalPeakBwGbS": 546,
-      "empiricalStreamCopyBwGbS": 385.5,
+      "empiricalStreamCopyBwGbS": 405.87,
       "peakFp16Tflops": 18.4,
       "cacheFlushMib": 128,
       "cacheLabel": "SLC",
       "l2OrSlcMb": 48,
       "bestWorkloadId": "m4-k3-4",
-      "bestAchievedGbS": 394.82,
-      "bestPctStreamBw": 102.42,
-      "bestPctPeakBw": 72.31,
+      "bestAchievedGbS": 395.04,
+      "bestPctStreamBw": 97.33,
+      "bestPctPeakBw": 72.35,
       "workloads": [
         {
           "id": "m4-k3-1",
@@ -805,39 +805,39 @@
           "flops": 234952704,
           "arithmeticIntensity": 3.764,
           "fused": {
-            "medianMs": 0.21883,
-            "p95Ms": 0.30426,
-            "wallMedianMs": 0.35098,
-            "wallP95Ms": 0.49352,
-            "achievedGbS": 285.27,
-            "achievedTflops": 1.0737,
-            "pctPeakBw": 52.25,
-            "pctStreamBw": 74
+            "medianMs": 0.19025,
+            "p95Ms": 0.21136,
+            "wallMedianMs": 0.44654,
+            "wallP95Ms": 0.98912,
+            "achievedGbS": 328.13,
+            "achievedTflops": 1.235,
+            "pctPeakBw": 60.1,
+            "pctStreamBw": 80.85
           },
           "baselines": [
             {
               "id": "mps_w4a16_eager",
               "name": "MPS W4A16 Eager",
-              "medianMs": 56.78202,
-              "achievedGbS": 1.1,
-              "achievedTflops": 0.0041,
-              "speedup": 161.78,
-              "speedupGpu": 259.48
+              "medianMs": 62.03867,
+              "achievedGbS": 1.01,
+              "achievedTflops": 0.0038,
+              "speedup": 138.93,
+              "speedupGpu": 326.09
             },
             {
               "id": "mps_fp16_mlp",
               "name": "MPS FP16 MLP",
-              "medianMs": 0.95121,
-              "achievedGbS": 65.63,
-              "achievedTflops": 0.247,
-              "speedup": 2.71,
-              "speedupGpu": 4.35
+              "medianMs": 1.50442,
+              "achievedGbS": 41.5,
+              "achievedTflops": 0.1562,
+              "speedup": 3.37,
+              "speedupGpu": 7.91
             }
           ],
           "primarySpeedupLabel": "vs Eager (Wall)",
-          "primarySpeedup": 161.78,
+          "primarySpeedup": 138.93,
           "secondarySpeedupLabel": "vs FP16 (Wall)",
-          "secondarySpeedup": 2.71,
+          "secondarySpeedup": 3.37,
           "parityMaxErr": 0
         },
         {
@@ -855,40 +855,40 @@
           "flops": 939810816,
           "arithmeticIntensity": 15.028,
           "fused": {
-            "medianMs": 0.32638,
-            "p95Ms": 0.48238,
-            "wallMedianMs": 0.45137,
-            "wallP95Ms": 0.70105,
-            "achievedGbS": 191.61,
-            "achievedTflops": 2.8795,
-            "pctPeakBw": 35.09,
-            "pctStreamBw": 49.71
+            "medianMs": 0.21925,
+            "p95Ms": 0.24895,
+            "wallMedianMs": 0.45921,
+            "wallP95Ms": 0.62563,
+            "achievedGbS": 285.23,
+            "achievedTflops": 4.2865,
+            "pctPeakBw": 52.24,
+            "pctStreamBw": 70.28
           },
           "baselines": [
             {
               "id": "mps_w4a16_eager",
               "name": "MPS W4A16 Eager",
-              "medianMs": 58.50427,
-              "achievedGbS": 1.07,
-              "achievedTflops": 0.0161,
-              "speedup": 129.61,
-              "speedupGpu": 179.25
+              "medianMs": 61.53142,
+              "achievedGbS": 1.02,
+              "achievedTflops": 0.0153,
+              "speedup": 133.99,
+              "speedupGpu": 280.65
             },
             {
               "id": "mps_fp16_mlp",
               "name": "MPS FP16 MLP",
-              "medianMs": 1.0875,
-              "achievedGbS": 57.51,
-              "achievedTflops": 0.8642,
-              "speedup": 2.41,
-              "speedupGpu": 3.33
+              "medianMs": 1.49783,
+              "achievedGbS": 41.75,
+              "achievedTflops": 0.6274,
+              "speedup": 3.26,
+              "speedupGpu": 6.83
             }
           ],
           "primarySpeedupLabel": "vs Eager (Wall)",
-          "primarySpeedup": 129.61,
+          "primarySpeedup": 133.99,
           "secondarySpeedupLabel": "vs FP16 (Wall)",
-          "secondarySpeedup": 2.41,
-          "parityMaxErr": 0
+          "secondarySpeedup": 3.26,
+          "parityMaxErr": 0.000004
         },
         {
           "id": "m4-k3-3",
@@ -905,40 +905,40 @@
           "flops": 1879621632,
           "arithmeticIntensity": 29.985,
           "fused": {
-            "medianMs": 0.51454,
-            "p95Ms": 0.70303,
-            "wallMedianMs": 0.65177,
-            "wallP95Ms": 0.86245,
-            "achievedGbS": 121.83,
-            "achievedTflops": 3.653,
-            "pctPeakBw": 22.31,
-            "pctStreamBw": 31.6
+            "medianMs": 0.25375,
+            "p95Ms": 0.31734,
+            "wallMedianMs": 0.51542,
+            "wallP95Ms": 0.78443,
+            "achievedGbS": 247.04,
+            "achievedTflops": 7.4074,
+            "pctPeakBw": 45.24,
+            "pctStreamBw": 60.86
           },
           "baselines": [
             {
               "id": "mps_w4a16_eager",
               "name": "MPS W4A16 Eager",
-              "medianMs": 57.87235,
-              "achievedGbS": 1.08,
-              "achievedTflops": 0.0325,
-              "speedup": 88.79,
-              "speedupGpu": 112.47
+              "medianMs": 62.28044,
+              "achievedGbS": 1.01,
+              "achievedTflops": 0.0302,
+              "speedup": 120.83,
+              "speedupGpu": 245.44
             },
             {
               "id": "mps_fp16_mlp",
               "name": "MPS FP16 MLP",
-              "medianMs": 0.97821,
-              "achievedGbS": 64.08,
-              "achievedTflops": 1.9215,
-              "speedup": 1.5,
-              "speedupGpu": 1.9
+              "medianMs": 1.8055,
+              "achievedGbS": 34.72,
+              "achievedTflops": 1.0411,
+              "speedup": 3.5,
+              "speedupGpu": 7.12
             }
           ],
           "primarySpeedupLabel": "vs Eager (Wall)",
-          "primarySpeedup": 88.79,
+          "primarySpeedup": 120.83,
           "secondarySpeedupLabel": "vs FP16 (Wall)",
-          "secondarySpeedup": 1.5,
-          "parityMaxErr": 0.000002
+          "secondarySpeedup": 3.5,
+          "parityMaxErr": 0.000004
         },
         {
           "id": "m4-k3-4",
@@ -955,39 +955,39 @@
           "flops": 939667456,
           "arithmeticIntensity": 3.764,
           "fused": {
-            "medianMs": 0.63227,
-            "p95Ms": 0.78694,
-            "wallMedianMs": 0.87598,
-            "wallP95Ms": 1.15668,
-            "achievedGbS": 394.82,
-            "achievedTflops": 1.4862,
-            "pctPeakBw": 72.31,
-            "pctStreamBw": 102.42
+            "medianMs": 0.63192,
+            "p95Ms": 0.74269,
+            "wallMedianMs": 0.94071,
+            "wallP95Ms": 1.50003,
+            "achievedGbS": 395.04,
+            "achievedTflops": 1.487,
+            "pctPeakBw": 72.35,
+            "pctStreamBw": 97.33
           },
           "baselines": [
             {
               "id": "mps_w4a16_eager",
               "name": "MPS W4A16 Eager",
-              "medianMs": 228.30688,
-              "achievedGbS": 1.09,
-              "achievedTflops": 0.0041,
-              "speedup": 260.63,
-              "speedupGpu": 361.09
+              "medianMs": 245.02983,
+              "achievedGbS": 1.02,
+              "achievedTflops": 0.0038,
+              "speedup": 260.47,
+              "speedupGpu": 387.75
             },
             {
               "id": "mps_fp16_mlp",
               "name": "MPS FP16 MLP",
-              "medianMs": 2.93454,
-              "achievedGbS": 85.07,
-              "achievedTflops": 0.3202,
-              "speedup": 3.35,
-              "speedupGpu": 4.64
+              "medianMs": 3.80587,
+              "achievedGbS": 65.59,
+              "achievedTflops": 0.2469,
+              "speedup": 4.05,
+              "speedupGpu": 6.02
             }
           ],
           "primarySpeedupLabel": "vs Eager (Wall)",
-          "primarySpeedup": 260.63,
+          "primarySpeedup": 260.47,
           "secondarySpeedupLabel": "vs FP16 (Wall)",
-          "secondarySpeedup": 3.35,
+          "secondarySpeedup": 4.05,
           "parityMaxErr": 0
         },
         {
@@ -1005,39 +1005,39 @@
           "flops": 524416000,
           "arithmeticIntensity": 3.764,
           "fused": {
-            "medianMs": 0.36554,
-            "p95Ms": 0.57655,
-            "wallMedianMs": 0.53138,
-            "wallP95Ms": 0.71632,
-            "achievedGbS": 381.15,
-            "achievedTflops": 1.4346,
-            "pctPeakBw": 69.81,
-            "pctStreamBw": 98.87
+            "medianMs": 0.37425,
+            "p95Ms": 0.54329,
+            "wallMedianMs": 0.99446,
+            "wallP95Ms": 2.59481,
+            "achievedGbS": 372.28,
+            "achievedTflops": 1.4012,
+            "pctPeakBw": 68.18,
+            "pctStreamBw": 91.72
           },
           "baselines": [
             {
               "id": "mps_w4a16_eager",
               "name": "MPS W4A16 Eager",
-              "medianMs": 126.48983,
-              "achievedGbS": 1.1,
-              "achievedTflops": 0.0041,
-              "speedup": 238.04,
-              "speedupGpu": 346.04
+              "medianMs": 130.75617,
+              "achievedGbS": 1.07,
+              "achievedTflops": 0.004,
+              "speedup": 131.48,
+              "speedupGpu": 349.38
             },
             {
               "id": "mps_fp16_mlp",
               "name": "MPS FP16 MLP",
-              "medianMs": 1.82808,
-              "achievedGbS": 76.21,
-              "achievedTflops": 0.2869,
-              "speedup": 3.44,
-              "speedupGpu": 5
+              "medianMs": 3.79304,
+              "achievedGbS": 36.73,
+              "achievedTflops": 0.1383,
+              "speedup": 3.81,
+              "speedupGpu": 10.14
             }
           ],
           "primarySpeedupLabel": "vs Eager (Wall)",
-          "primarySpeedup": 238.04,
+          "primarySpeedup": 131.48,
           "secondarySpeedupLabel": "vs FP16 (Wall)",
-          "secondarySpeedup": 3.44,
+          "secondarySpeedup": 3.81,
           "parityMaxErr": 0
         },
         {
@@ -1056,40 +1056,40 @@
           "flops": 67108864,
           "arithmeticIntensity": 7.743,
           "fused": {
-            "medianMs": 0.09423,
-            "p95Ms": 0.09968,
-            "wallMedianMs": 0.22829,
-            "wallP95Ms": 0.33011,
-            "achievedGbS": 91.98,
-            "achievedTflops": 0.7122,
-            "pctPeakBw": 16.85,
-            "pctStreamBw": 23.86
+            "medianMs": 0.05263,
+            "p95Ms": 0.06055,
+            "wallMedianMs": 0.31338,
+            "wallP95Ms": 1.03914,
+            "achievedGbS": 164.7,
+            "achievedTflops": 1.2752,
+            "pctPeakBw": 30.16,
+            "pctStreamBw": 40.58
           },
           "baselines": [
             {
               "id": "mps_int8_sdpa",
               "name": "MPS INT8+SDPA",
-              "medianMs": 2.26025,
-              "achievedGbS": 3.83,
-              "achievedTflops": 0.0297,
-              "speedup": 9.9,
-              "speedupGpu": 23.99
+              "medianMs": 2.9315,
+              "achievedGbS": 2.96,
+              "achievedTflops": 0.0229,
+              "speedup": 9.35,
+              "speedupGpu": 55.7
             },
             {
               "id": "mps_fp16_sdpa",
               "name": "MPS FP16 SDPA",
-              "medianMs": 1.93483,
-              "achievedGbS": 4.48,
-              "achievedTflops": 0.0347,
-              "speedup": 8.48,
-              "speedupGpu": 20.53
+              "medianMs": 2.56617,
+              "achievedGbS": 3.38,
+              "achievedTflops": 0.0262,
+              "speedup": 8.19,
+              "speedupGpu": 48.76
             }
           ],
           "primarySpeedupLabel": "vs INT8+SDPA",
-          "primarySpeedup": 9.9,
+          "primarySpeedup": 9.35,
           "secondarySpeedupLabel": "vs FP16 SDPA",
-          "secondarySpeedup": 8.48,
-          "parityMaxErr": 0.000122
+          "secondarySpeedup": 8.19,
+          "parityMaxErr": 0.000977
         },
         {
           "id": "m4-k2-2",
@@ -1107,39 +1107,39 @@
           "flops": 268435456,
           "arithmeticIntensity": 7.754,
           "fused": {
-            "medianMs": 0.32538,
-            "p95Ms": 0.42516,
-            "wallMedianMs": 0.48217,
-            "wallP95Ms": 0.62045,
-            "achievedGbS": 106.4,
-            "achievedTflops": 0.825,
-            "pctPeakBw": 19.49,
-            "pctStreamBw": 27.6
+            "medianMs": 0.14029,
+            "p95Ms": 0.20657,
+            "wallMedianMs": 0.478,
+            "wallP95Ms": 5.21256,
+            "achievedGbS": 246.77,
+            "achievedTflops": 1.9134,
+            "pctPeakBw": 45.2,
+            "pctStreamBw": 60.8
           },
           "baselines": [
             {
               "id": "mps_int8_sdpa",
               "name": "MPS INT8+SDPA",
-              "medianMs": 7.59846,
-              "achievedGbS": 4.56,
-              "achievedTflops": 0.0353,
-              "speedup": 15.76,
-              "speedupGpu": 23.35
+              "medianMs": 8.62767,
+              "achievedGbS": 4.01,
+              "achievedTflops": 0.0311,
+              "speedup": 18.05,
+              "speedupGpu": 61.5
             },
             {
               "id": "mps_fp16_sdpa",
               "name": "MPS FP16 SDPA",
-              "medianMs": 6.81325,
-              "achievedGbS": 5.08,
-              "achievedTflops": 0.0394,
-              "speedup": 14.13,
-              "speedupGpu": 20.94
+              "medianMs": 9.79638,
+              "achievedGbS": 3.53,
+              "achievedTflops": 0.0274,
+              "speedup": 20.49,
+              "speedupGpu": 69.83
             }
           ],
           "primarySpeedupLabel": "vs INT8+SDPA",
-          "primarySpeedup": 15.76,
+          "primarySpeedup": 18.05,
           "secondarySpeedupLabel": "vs FP16 SDPA",
-          "secondarySpeedup": 14.13,
+          "secondarySpeedup": 20.49,
           "parityMaxErr": 0.000244
         },
         {
@@ -1158,39 +1158,39 @@
           "flops": 268435456,
           "arithmeticIntensity": 15.486,
           "fused": {
-            "medianMs": 0.33533,
-            "p95Ms": 0.4615,
-            "wallMedianMs": 0.48577,
-            "wallP95Ms": 0.69051,
-            "achievedGbS": 51.69,
-            "achievedTflops": 0.8005,
-            "pctPeakBw": 9.47,
-            "pctStreamBw": 13.41
+            "medianMs": 0.08712,
+            "p95Ms": 0.10333,
+            "wallMedianMs": 0.3285,
+            "wallP95Ms": 0.6053,
+            "achievedGbS": 198.96,
+            "achievedTflops": 3.081,
+            "pctPeakBw": 36.44,
+            "pctStreamBw": 49.02
           },
           "baselines": [
             {
               "id": "mps_int8_sdpa",
               "name": "MPS INT8+SDPA",
-              "medianMs": 7.96433,
-              "achievedGbS": 2.18,
-              "achievedTflops": 0.0337,
-              "speedup": 16.4,
-              "speedupGpu": 23.75
+              "medianMs": 13.19275,
+              "achievedGbS": 1.31,
+              "achievedTflops": 0.0203,
+              "speedup": 40.16,
+              "speedupGpu": 151.43
             },
             {
               "id": "mps_fp16_sdpa",
               "name": "MPS FP16 SDPA",
-              "medianMs": 7.33683,
-              "achievedGbS": 2.36,
-              "achievedTflops": 0.0366,
-              "speedup": 15.1,
-              "speedupGpu": 21.88
+              "medianMs": 14.58296,
+              "achievedGbS": 1.19,
+              "achievedTflops": 0.0184,
+              "speedup": 44.39,
+              "speedupGpu": 167.39
             }
           ],
           "primarySpeedupLabel": "vs INT8+SDPA",
-          "primarySpeedup": 16.4,
+          "primarySpeedup": 40.16,
           "secondarySpeedupLabel": "vs FP16 SDPA",
-          "secondarySpeedup": 15.1,
+          "secondarySpeedup": 44.39,
           "parityMaxErr": 0.000488
         },
         {
@@ -1209,40 +1209,40 @@
           "flops": 536870912,
           "arithmeticIntensity": 7.743,
           "fused": {
-            "medianMs": 0.67956,
-            "p95Ms": 0.80397,
-            "wallMedianMs": 0.8396,
-            "wallP95Ms": 0.98732,
-            "achievedGbS": 102.03,
-            "achievedTflops": 0.79,
-            "pctPeakBw": 18.69,
-            "pctStreamBw": 26.47
+            "medianMs": 0.229,
+            "p95Ms": 0.34149,
+            "wallMedianMs": 0.48033,
+            "wallP95Ms": 0.79671,
+            "achievedGbS": 302.78,
+            "achievedTflops": 2.3444,
+            "pctPeakBw": 55.45,
+            "pctStreamBw": 74.6
           },
           "baselines": [
             {
               "id": "mps_int8_sdpa",
               "name": "MPS INT8+SDPA",
-              "medianMs": 15.87646,
-              "achievedGbS": 4.37,
-              "achievedTflops": 0.0338,
-              "speedup": 18.91,
-              "speedupGpu": 23.36
+              "medianMs": 27.31967,
+              "achievedGbS": 2.54,
+              "achievedTflops": 0.0197,
+              "speedup": 56.88,
+              "speedupGpu": 119.3
             },
             {
               "id": "mps_fp16_sdpa",
               "name": "MPS FP16 SDPA",
-              "medianMs": 15.47183,
-              "achievedGbS": 4.48,
-              "achievedTflops": 0.0347,
-              "speedup": 18.43,
-              "speedupGpu": 22.77
+              "medianMs": 26.02021,
+              "achievedGbS": 2.66,
+              "achievedTflops": 0.0206,
+              "speedup": 54.17,
+              "speedupGpu": 113.63
             }
           ],
           "primarySpeedupLabel": "vs INT8+SDPA",
-          "primarySpeedup": 18.91,
+          "primarySpeedup": 56.88,
           "secondarySpeedupLabel": "vs FP16 SDPA",
-          "secondarySpeedup": 18.43,
-          "parityMaxErr": 0.000244
+          "secondarySpeedup": 54.17,
+          "parityMaxErr": 0.000488
         },
         {
           "id": "m4-k2-5",
@@ -1260,40 +1260,40 @@
           "flops": 268435456,
           "arithmeticIntensity": 7.862,
           "fused": {
-            "medianMs": 0.30135,
-            "p95Ms": 0.36266,
-            "wallMedianMs": 0.48242,
-            "wallP95Ms": 0.6883,
-            "achievedGbS": 113.3,
-            "achievedTflops": 0.8908,
-            "pctPeakBw": 20.75,
-            "pctStreamBw": 29.39
+            "medianMs": 0.13792,
+            "p95Ms": 0.15148,
+            "wallMedianMs": 0.32671,
+            "wallP95Ms": 1.15898,
+            "achievedGbS": 247.57,
+            "achievedTflops": 1.9464,
+            "pctPeakBw": 45.34,
+            "pctStreamBw": 61
           },
           "baselines": [
             {
               "id": "mps_int8_sdpa",
               "name": "MPS INT8+SDPA",
-              "medianMs": 8.55321,
-              "achievedGbS": 3.99,
-              "achievedTflops": 0.0314,
-              "speedup": 17.73,
-              "speedupGpu": 28.38
+              "medianMs": 13.88437,
+              "achievedGbS": 2.46,
+              "achievedTflops": 0.0193,
+              "speedup": 42.5,
+              "speedupGpu": 100.67
             },
             {
               "id": "mps_fp16_sdpa",
               "name": "MPS FP16 SDPA",
-              "medianMs": 8.10204,
-              "achievedGbS": 4.21,
-              "achievedTflops": 0.0331,
-              "speedup": 16.79,
-              "speedupGpu": 26.89
+              "medianMs": 11.91725,
+              "achievedGbS": 2.87,
+              "achievedTflops": 0.0225,
+              "speedup": 36.48,
+              "speedupGpu": 86.41
             }
           ],
           "primarySpeedupLabel": "vs INT8+SDPA",
-          "primarySpeedup": 17.73,
+          "primarySpeedup": 42.5,
           "secondarySpeedupLabel": "vs FP16 SDPA",
-          "secondarySpeedup": 16.79,
-          "parityMaxErr": 0.000122
+          "secondarySpeedup": 36.48,
+          "parityMaxErr": 0.000488
         },
         {
           "id": "m4-k1-1",
@@ -1311,30 +1311,30 @@
           "flops": 41984,
           "arithmeticIntensity": 1.797,
           "fused": {
-            "medianMs": 0.00748,
-            "p95Ms": 0.03642,
-            "wallMedianMs": 0.1064,
-            "wallP95Ms": 0.21729,
-            "achievedGbS": 3.12,
-            "achievedTflops": 0.0056,
-            "pctPeakBw": 0.57,
-            "pctStreamBw": 0.81
+            "medianMs": 0.007,
+            "p95Ms": 0.00764,
+            "wallMedianMs": 0.32817,
+            "wallP95Ms": 1.38862,
+            "achievedGbS": 3.34,
+            "achievedTflops": 0.006,
+            "pctPeakBw": 0.61,
+            "pctStreamBw": 0.82
           },
           "baselines": [
             {
               "id": "mps_eager",
               "name": "MPS Eager",
-              "medianMs": 2.24625,
+              "medianMs": 4.31765,
               "achievedGbS": 0.01,
               "achievedTflops": 0,
-              "speedup": 21.11,
-              "speedupGpu": 300.3
+              "speedup": 13.16,
+              "speedupGpu": 616.81
             }
           ],
           "primarySpeedupLabel": "vs MPS (Wall)",
-          "primarySpeedup": 21.11,
+          "primarySpeedup": 13.16,
           "secondarySpeedupLabel": "vs MPS (GPU)",
-          "secondarySpeedup": 300.3,
+          "secondarySpeedup": 616.81,
           "parityMaxErr": 0.000122,
           "parityInt8LsbDiff": 0
         },
@@ -1354,30 +1354,30 @@
           "flops": 671744,
           "arithmeticIntensity": 1.835,
           "fused": {
-            "medianMs": 0.00777,
-            "p95Ms": 0.03853,
-            "wallMedianMs": 0.13979,
-            "wallP95Ms": 0.22489,
-            "achievedGbS": 47.12,
-            "achievedTflops": 0.0864,
-            "pctPeakBw": 8.63,
-            "pctStreamBw": 12.22
+            "medianMs": 0.00788,
+            "p95Ms": 0.00999,
+            "wallMedianMs": 0.19629,
+            "wallP95Ms": 2.78952,
+            "achievedGbS": 46.49,
+            "achievedTflops": 0.0853,
+            "pctPeakBw": 8.52,
+            "pctStreamBw": 11.46
           },
           "baselines": [
             {
               "id": "mps_eager",
               "name": "MPS Eager",
-              "medianMs": 2.06283,
-              "achievedGbS": 0.18,
-              "achievedTflops": 0.0003,
-              "speedup": 14.76,
-              "speedupGpu": 265.49
+              "medianMs": 4.38252,
+              "achievedGbS": 0.08,
+              "achievedTflops": 0.0002,
+              "speedup": 22.33,
+              "speedupGpu": 556.16
             }
           ],
           "primarySpeedupLabel": "vs MPS (Wall)",
-          "primarySpeedup": 14.76,
+          "primarySpeedup": 22.33,
           "secondarySpeedupLabel": "vs MPS (GPU)",
-          "secondarySpeedup": 265.49,
+          "secondarySpeedup": 556.16,
           "parityMaxErr": 0.001953,
           "parityInt8LsbDiff": 0
         },
@@ -1397,30 +1397,30 @@
           "flops": 1130496,
           "arithmeticIntensity": 1.799,
           "fused": {
-            "medianMs": 0.00908,
-            "p95Ms": 0.04751,
-            "wallMedianMs": 0.132,
-            "wallP95Ms": 0.24495,
-            "achievedGbS": 69.17,
-            "achievedTflops": 0.1245,
-            "pctPeakBw": 12.67,
-            "pctStreamBw": 17.94
+            "medianMs": 0.00933,
+            "p95Ms": 0.04965,
+            "wallMedianMs": 0.35277,
+            "wallP95Ms": 3.58763,
+            "achievedGbS": 67.32,
+            "achievedTflops": 0.1211,
+            "pctPeakBw": 12.33,
+            "pctStreamBw": 16.59
           },
           "baselines": [
             {
               "id": "mps_eager",
               "name": "MPS Eager",
-              "medianMs": 2.13304,
-              "achievedGbS": 0.29,
-              "achievedTflops": 0.0005,
-              "speedup": 16.16,
-              "speedupGpu": 234.92
+              "medianMs": 3.84477,
+              "achievedGbS": 0.16,
+              "achievedTflops": 0.0003,
+              "speedup": 10.9,
+              "speedupGpu": 412.09
             }
           ],
           "primarySpeedupLabel": "vs MPS (Wall)",
-          "primarySpeedup": 16.16,
+          "primarySpeedup": 10.9,
           "secondarySpeedupLabel": "vs MPS (GPU)",
-          "secondarySpeedup": 234.92,
+          "secondarySpeedup": 412.09,
           "parityMaxErr": 0.000977,
           "parityInt8LsbDiff": 0
         },
@@ -1440,30 +1440,30 @@
           "flops": 5373952,
           "arithmeticIntensity": 1.839,
           "fused": {
-            "medianMs": 0.01771,
-            "p95Ms": 0.07397,
-            "wallMedianMs": 0.17498,
-            "wallP95Ms": 0.27804,
-            "achievedGbS": 164.99,
-            "achievedTflops": 0.3035,
-            "pctPeakBw": 30.22,
-            "pctStreamBw": 42.8
+            "medianMs": 0.0171,
+            "p95Ms": 0.02255,
+            "wallMedianMs": 0.23481,
+            "wallP95Ms": 0.90006,
+            "achievedGbS": 170.82,
+            "achievedTflops": 0.3142,
+            "pctPeakBw": 31.29,
+            "pctStreamBw": 42.09
           },
           "baselines": [
             {
               "id": "mps_eager",
               "name": "MPS Eager",
-              "medianMs": 2.43506,
-              "achievedGbS": 1.2,
-              "achievedTflops": 0.0022,
-              "speedup": 13.92,
-              "speedupGpu": 137.5
+              "medianMs": 5.56452,
+              "achievedGbS": 0.53,
+              "achievedTflops": 0.001,
+              "speedup": 23.7,
+              "speedupGpu": 325.41
             }
           ],
           "primarySpeedupLabel": "vs MPS (Wall)",
-          "primarySpeedup": 13.92,
+          "primarySpeedup": 23.7,
           "secondarySpeedupLabel": "vs MPS (GPU)",
-          "secondarySpeedup": 137.5,
+          "secondarySpeedup": 325.41,
           "parityMaxErr": 0.000977,
           "parityInt8LsbDiff": 1
         }
@@ -1857,5 +1857,112 @@
       "tolerance": "SwiGLU & GEMV ≤ 3e-3·(|ref|+1)",
       "featureTag": "Extreme weights"
     }
-  ]
+  ],
+  "e2eDecode": {
+    "mlxVersion": "0.32.5",
+    "streamCopyBeforeGbS": 424.4,
+    "streamCopyAfterGbS": 377.28,
+    "hiddenStateReplayMode": "shared_bit_identical_non_aliasing_readonly_h_in_all_backends",
+    "maxHInDriftAcrossAllPoints": 0,
+    "maxMetalVsMlxH0DiffAcrossAllPoints": 0,
+    "allH0Sha256Match": true,
+    "int8KvScaleDtypes": {
+      "metalGraph": "float32",
+      "mlxInt8Kv": "float16"
+    },
+    "w4a16DistributionChecks": {
+      "llama3_8b": {
+        "label": "Llama-3-8B",
+        "sample_words": 4096,
+        "metal_topbit_count": 2036,
+        "metal_topbit_rate": 0.4971,
+        "metal_lane7_unique_nibbles": 16,
+        "mlx_topbit_count": 2036,
+        "mlx_topbit_rate": 0.4971,
+        "mlx_lane7_unique_nibbles": 16,
+        "matched_distribution_verified": true
+      },
+      "qwen3_32b": {
+        "label": "Qwen-3-32B",
+        "sample_words": 4096,
+        "metal_topbit_count": 1969,
+        "metal_topbit_rate": 0.4807,
+        "metal_lane7_unique_nibbles": 16,
+        "mlx_topbit_count": 1969,
+        "mlx_topbit_rate": 0.4807,
+        "mlx_lane7_unique_nibbles": 16,
+        "matched_distribution_verified": true
+      }
+    },
+    "multiReplayCheck": {
+      "replaysExecuted": 7,
+      "maxHInDriftVsH0": 0,
+      "maxHOutReplayDrift": 0,
+      "metalVsMlxInt8MaxAbsErr": 0.000977
+    },
+    "llama3_8b": {
+      "totalLayers": 32,
+      "residentLayers": 32,
+      "kvRingBufferReuse": false,
+      "geometry": {
+        "d_model": 4096,
+        "n_q": 32,
+        "n_kv": 8,
+        "d_head": 128,
+        "q_dim": 4096,
+        "d_ff": 14336,
+        "G": 128
+      },
+      "logicalWeightBytes": 3708305408,
+      "residentWeightBytes": 3708305408,
+      "b8s16k": {
+        "metalGpuTokS": 179.16,
+        "metalWallTokS": 171.35,
+        "mlxFp16KvTokS": 139.65,
+        "mlxInt8KvTokS": 48.21,
+        "speedupWallVsMlxFp16": 1.23,
+        "speedupWallVsMlxInt8": 3.55,
+        "metalLogicalKvBytes": 8858910720,
+        "metalResidentKvBytes": 8858910720,
+        "mlxInt8LogicalKvBytes": 8724684800,
+        "mlxInt8ResidentKvBytes": 8724684800,
+        "mlxFp16LogicalKvBytes": 17180917760,
+        "mlxFp16ResidentKvBytes": 17180917760
+      }
+    },
+    "qwen3_32b": {
+      "totalLayers": 64,
+      "residentLayers": 8,
+      "kvRingBufferReuse": true,
+      "ringBufferCycles": 8,
+      "ringBufferDisclosure": "8 distinct cold resident layers (2.07 GB weights > 41x SLC + 8 resident writable KV buffers) cycled 8x to emulate 64 logical layers (16.58 GB logical weights); both logical and resident byte counts reported explicitly.",
+      "geometry": {
+        "d_model": 5120,
+        "n_q": 64,
+        "n_kv": 8,
+        "d_head": 128,
+        "q_dim": 8192,
+        "d_ff": 25600,
+        "G": 128
+      },
+      "oneLayerFp64MaxErr": 0.000488,
+      "oneLayerMetalVsMlxInt8Err": 0.000488,
+      "logicalWeightBytes": 16579330048,
+      "residentWeightBytes": 2072416256,
+      "b8s16k": {
+        "metalGpuTokS": 63.03,
+        "metalWallTokS": 62.77,
+        "mlxFp16KvTokS": 35.96,
+        "mlxInt8KvTokS": 19.37,
+        "speedupWallVsMlxFp16": 1.75,
+        "speedupWallVsMlxInt8": 3.24,
+        "metalLogicalKvBytes": 17717821440,
+        "metalResidentKvBytes": 2214727680,
+        "mlxInt8LogicalKvBytes": 17449369600,
+        "mlxInt8ResidentKvBytes": 2181171200,
+        "mlxFp16LogicalKvBytes": 34361835520,
+        "mlxFp16ResidentKvBytes": 4295229440
+      }
+    }
+  }
 }

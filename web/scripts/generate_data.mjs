@@ -168,6 +168,7 @@ function formatSeqExpr(seqExpr) {
 function buildData() {
   const cudaRaw = readJson('benchmarks/results/nvidia_cuda_triton.json');
   const metalRaw = readJson('benchmarks/results/apple_m4_max_metal.json');
+  const e2eRaw = readJson('benchmarks/results/apple_m4_max_e2e_decode.json');
   const rooflineSrc = readText('src/inference_kernels/roofline.py');
   const metalParitySrc = readText('tests/test_parity_metal.py');
   const tritonParitySrc = readText('tests/test_parity_triton.py');
@@ -488,24 +489,32 @@ function buildData() {
       parityMaxErr: r.parity_max_err,
     }));
 
+    const allWorkloads = [...k3, ...k2, ...k1];
+    const bestWork = allWorkloads.reduce((a, b) =>
+      b.fused.achievedGbS > a.fused.achievedGbS ? b : a
+    );
+
+    const metalVerMatch = String(metalRaw.hardware.metal_compiler || '').match(/version\s+([0-9.]+)/i);
+    const metalVerLabel = metalVerMatch ? `Metal ${metalVerMatch[1]}` : 'Metal 3.1';
+
     return {
       id: 'm4max',
       shortName: 'Apple M4 Max',
       backendLabel: 'Metal 3.1 Shaders',
       archTag: '40-Core GPU · 128 GB Unified',
       memoryKind: 'Unified Memory',
-      stack: `Metal 32023.921 · ${metalRaw.hardware.os} · PyTorch ${metalRaw.hardware.pytorch_version} MPS`,
+      stack: `${metalVerLabel} · ${metalRaw.hardware.os} · PyTorch ${metalRaw.hardware.pytorch_version} MPS`,
       theoreticalPeakBwGbS: metalRaw.hardware.theoretical_peak_bw_gb_s,
       empiricalStreamCopyBwGbS: metalRaw.hardware.empirical_stream_copy_bw_gb_s,
       peakFp16Tflops: m4Spec.peakFp16Tflops,
       cacheFlushMib: metalRaw.hardware.slc_flush_mib,
       cacheLabel: 'SLC',
       l2OrSlcMb: m4Spec.cacheMb,
-      bestWorkloadId: 'm4-k3-4',
-      bestAchievedGbS: metalRaw.kernel3_w4a16_swiglu_gemv[3].metal_gpu.achieved_gb_s,
-      bestPctStreamBw: metalRaw.kernel3_w4a16_swiglu_gemv[3].metal_gpu.pct_empirical_peak_bw,
-      bestPctPeakBw: metalRaw.kernel3_w4a16_swiglu_gemv[3].metal_gpu.pct_theoretical_peak_bw,
-      workloads: [...k3, ...k2, ...k1],
+      bestWorkloadId: bestWork.id,
+      bestAchievedGbS: bestWork.fused.achievedGbS,
+      bestPctStreamBw: bestWork.fused.pctStreamBw,
+      bestPctPeakBw: bestWork.fused.pctPeakBw,
+      workloads: allWorkloads,
     };
   }
 
@@ -690,24 +699,113 @@ function buildData() {
 
   assert.equal(parityCases.length, 24, 'Parity matrix must contain exactly 24 shapes');
 
+  const t4Hw = normalizeCuda();
+  const m4Hw = normalizeMetal();
+
+  // Extract verified persistent-buffer E2E decode summary (Llama-3-8B & official Qwen3-32B)
+  const llamaB8S16 = e2eRaw.llama3_8b_32layers.find((r) => r.B === 8 && r.seq_len === 16384);
+  const qwenB8S16 = e2eRaw.qwen3_32b_64layers.find((r) => r.B === 8 && r.seq_len === 16384);
+  assert.ok(llamaB8S16 && qwenB8S16, 'Missing B=8, S=16384 E2E points in apple_m4_max_e2e_decode.json');
+  const allE2eRows = [...e2eRaw.llama3_8b_32layers, ...e2eRaw.qwen3_32b_64layers];
+  const e2eDecode = {
+    mlxVersion: String(e2eRaw.hardware.mlx_version),
+    streamCopyBeforeGbS: e2eRaw.hardware.empirical_stream_copy_before_gb_s,
+    streamCopyAfterGbS: e2eRaw.hardware.empirical_stream_copy_after_gb_s,
+    hiddenStateReplayMode: String(e2eRaw.hardware.hidden_state_replay_mode),
+    maxHInDriftAcrossAllPoints: Math.max(
+      ...allE2eRows.map((r) => Math.max(
+        r.metal_gpu.h_in_max_drift_vs_h0,
+        r.mlx_fp16_kv.h_in_max_drift_vs_h0,
+        r.mlx_int8_kv.h_in_max_drift_vs_h0,
+      )),
+    ),
+    maxMetalVsMlxH0DiffAcrossAllPoints: Math.max(...allE2eRows.map((r) => r.metal_vs_mlx_h0_max_diff)),
+    allH0Sha256Match: allE2eRows.every(
+      (r) => Boolean(r.h0_sha256) && r.metal_h0_sha256 === r.h0_sha256 && r.mlx_h0_sha256 === r.h0_sha256,
+    ),
+    int8KvScaleDtypes: {
+      metalGraph: String(llamaB8S16.metal_gpu.kv_scale_dtype),
+      mlxInt8Kv: String(llamaB8S16.mlx_int8_kv.kv_scale_dtype),
+    },
+    w4a16DistributionChecks: {
+      llama3_8b: e2eRaw.hardware.w4a16_weight_distribution_checks.llama3_8b,
+      qwen3_32b: e2eRaw.hardware.w4a16_weight_distribution_checks.qwen3_32b,
+    },
+    multiReplayCheck: {
+      replaysExecuted: e2eRaw.e2e_multi_replay_non_aliasing_check.replays_executed,
+      maxHInDriftVsH0: e2eRaw.e2e_multi_replay_non_aliasing_check.max_h_in_drift_vs_h0,
+      maxHOutReplayDrift: e2eRaw.e2e_multi_replay_non_aliasing_check.max_h_out_replay_drift,
+      metalVsMlxInt8MaxAbsErr: e2eRaw.e2e_multi_replay_non_aliasing_check.metal_vs_mlx_int8_max_abs_err,
+    },
+    llama3_8b: {
+      totalLayers: llamaB8S16.total_layers,
+      residentLayers: llamaB8S16.resident_layers,
+      kvRingBufferReuse: Boolean(llamaB8S16.kv_ring_buffer_reuse),
+      geometry: llamaB8S16.geometry,
+      logicalWeightBytes: llamaB8S16.metal_gpu.logical_weight_bytes,
+      residentWeightBytes: llamaB8S16.metal_gpu.resident_weight_bytes,
+      b8s16k: {
+        metalGpuTokS: llamaB8S16.metal_gpu.tokens_per_sec_total,
+        metalWallTokS: llamaB8S16.metal_wall.tokens_per_sec_total,
+        mlxFp16KvTokS: llamaB8S16.mlx_fp16_kv.tokens_per_sec_total,
+        mlxInt8KvTokS: llamaB8S16.mlx_int8_kv.tokens_per_sec_total,
+        speedupWallVsMlxFp16: llamaB8S16.speedup_metal_wall_vs_mlx_fp16_kv,
+        speedupWallVsMlxInt8: llamaB8S16.speedup_metal_wall_vs_mlx_int8_kv,
+        metalLogicalKvBytes: llamaB8S16.metal_gpu.logical_kv_bytes,
+        metalResidentKvBytes: llamaB8S16.metal_gpu.resident_kv_bytes,
+        mlxInt8LogicalKvBytes: llamaB8S16.mlx_int8_kv.logical_kv_bytes,
+        mlxInt8ResidentKvBytes: llamaB8S16.mlx_int8_kv.resident_kv_bytes,
+        mlxFp16LogicalKvBytes: llamaB8S16.mlx_fp16_kv.logical_kv_bytes,
+        mlxFp16ResidentKvBytes: llamaB8S16.mlx_fp16_kv.resident_kv_bytes,
+      },
+    },
+    qwen3_32b: {
+      totalLayers: qwenB8S16.total_layers,
+      residentLayers: qwenB8S16.resident_layers,
+      kvRingBufferReuse: Boolean(qwenB8S16.kv_ring_buffer_reuse),
+      ringBufferCycles: qwenB8S16.ring_buffer_cycles,
+      ringBufferDisclosure: String(e2eRaw.hardware.qwen3_32b_official_geometry.ring_buffer_disclosure),
+      geometry: qwenB8S16.geometry,
+      oneLayerFp64MaxErr: e2eRaw.e2e_qwen3_32b_one_layer_fp64_parity.max_abs_err,
+      oneLayerMetalVsMlxInt8Err: e2eRaw.e2e_qwen3_32b_one_layer_metal_vs_mlx_parity.metal_vs_mlx_int8_max_abs_err,
+      logicalWeightBytes: qwenB8S16.metal_gpu.logical_weight_bytes,
+      residentWeightBytes: qwenB8S16.metal_gpu.resident_weight_bytes,
+      b8s16k: {
+        metalGpuTokS: qwenB8S16.metal_gpu.tokens_per_sec_total,
+        metalWallTokS: qwenB8S16.metal_wall.tokens_per_sec_total,
+        mlxFp16KvTokS: qwenB8S16.mlx_fp16_kv.tokens_per_sec_total,
+        mlxInt8KvTokS: qwenB8S16.mlx_int8_kv.tokens_per_sec_total,
+        speedupWallVsMlxFp16: qwenB8S16.speedup_metal_wall_vs_mlx_fp16_kv,
+        speedupWallVsMlxInt8: qwenB8S16.speedup_metal_wall_vs_mlx_int8_kv,
+        metalLogicalKvBytes: qwenB8S16.metal_gpu.logical_kv_bytes,
+        metalResidentKvBytes: qwenB8S16.metal_gpu.resident_kv_bytes,
+        mlxInt8LogicalKvBytes: qwenB8S16.mlx_int8_kv.logical_kv_bytes,
+        mlxInt8ResidentKvBytes: qwenB8S16.mlx_int8_kv.resident_kv_bytes,
+        mlxFp16LogicalKvBytes: qwenB8S16.mlx_fp16_kv.logical_kv_bytes,
+        mlxFp16ResidentKvBytes: qwenB8S16.mlx_fp16_kv.resident_kv_bytes,
+      },
+    },
+  };
+
   const out = {
     summary: {
       kernelCount: 3,
       parityCaseCount: parityCases.length,
       parityBreakdown: { k1: k1Metal.length, k2: k2Metal.length, k3: k3Metal.length },
-      t4PeakGbS: cudaRaw.kernel3_w4a16_swiglu_gemv[0].triton.achieved_gb_s,
-      t4PeakPctStream: cudaRaw.kernel3_w4a16_swiglu_gemv[0].triton.pct_empirical_peak_bw,
+      t4PeakGbS: t4Hw.bestAchievedGbS,
+      t4PeakPctStream: t4Hw.bestPctStreamBw,
       t4StreamCopyGbS: cudaRaw.hardware.empirical_stream_copy_bw_gb_s,
-      m4PeakGbS: metalRaw.kernel3_w4a16_swiglu_gemv[3].metal_gpu.achieved_gb_s,
-      m4PeakPctStream: metalRaw.kernel3_w4a16_swiglu_gemv[3].metal_gpu.pct_empirical_peak_bw,
+      m4PeakGbS: m4Hw.bestAchievedGbS,
+      m4PeakPctStream: m4Hw.bestPctStreamBw,
       m4StreamCopyGbS: metalRaw.hardware.empirical_stream_copy_bw_gb_s,
     },
     hardware: {
-      t4: normalizeCuda(),
-      m4max: normalizeMetal(),
+      t4: t4Hw,
+      m4max: m4Hw,
     },
     fusionPipelines,
     parityCases,
+    e2eDecode,
   };
 
   const outPath = path.join(WEB_DIR, 'src/data/kernelsData.json');

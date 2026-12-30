@@ -38,6 +38,7 @@ console.log('=== Exact Decode Kernels Web Data Fidelity & Hygiene Audit ===');
 const data = readJson(path.join(WEB_DIR, 'src/data/kernelsData.json'));
 const cuda = readSrcJson('benchmarks/results/nvidia_cuda_triton.json');
 const metal = readSrcJson('benchmarks/results/apple_m4_max_metal.json');
+const e2e = readSrcJson('benchmarks/results/apple_m4_max_e2e_decode.json');
 
 // 1. Hardware headline & STREAM copy bandwidth fidelity
 assert.equal(data.summary.kernelCount, 3, 'Must report exactly 3 fused kernels');
@@ -54,9 +55,9 @@ approxEq(data.summary.t4PeakPctStream, 100.27, 1e-6, 'T4 best % STREAM (100.27 -
 approxEq(data.hardware.m4max.theoreticalPeakBwGbS, metal.hardware.theoretical_peak_bw_gb_s, 1e-6, 'M4 Max theoretical peak BW');
 approxEq(data.hardware.m4max.empiricalStreamCopyBwGbS, metal.hardware.empirical_stream_copy_bw_gb_s, 1e-6, 'M4 Max STREAM copy BW');
 approxEq(data.hardware.m4max.theoreticalPeakBwGbS, 546.0, 1e-6);
-approxEq(data.hardware.m4max.empiricalStreamCopyBwGbS, 385.5, 1e-6);
-approxEq(data.summary.m4PeakGbS, 394.82, 1e-6, 'M4 Max best W4A16 BW (394.82 -> 394.8 GB/s)');
-approxEq(data.summary.m4PeakPctStream, 102.42, 1e-6, 'M4 Max best % STREAM (102.42 -> 102.4%)');
+approxEq(data.hardware.m4max.empiricalStreamCopyBwGbS, 405.87, 1e-6);
+approxEq(data.summary.m4PeakGbS, 395.04, 1e-6, 'M4 Max best W4A16 BW (395.04 -> 395.0 GB/s)');
+approxEq(data.summary.m4PeakPctStream, 97.33, 1e-6, 'M4 Max best % STREAM (97.33 -> 97.3%)');
 
 // 2. Verify every single benchmark entry (14 T4 + 14 M4 Max = 28 configs)
 function verifyHardwareEntries(webHw, raw, isCuda) {
@@ -152,6 +153,39 @@ assert.equal(fpK2.fusedBytes, cuda.kernel2_gqa_decode_int8_kv[1].triton.bytes, '
 assert.equal(fpK3.fusedBytes, cuda.kernel3_w4a16_swiglu_gemv[3].triton.bytes, 'K3 fusion bytes match Llama3-70B MLP B=1');
 console.log('✓ Verified 24/24 FP64 parity shapes and exact roofline.py fusion byte formulas');
 
+// 3b. Verify E2E decode non-aliasing, official Qwen3-32B n_q=64 geometry, and logical vs resident bytes
+const llamaB8S16 = e2e.llama3_8b_32layers.find((r) => r.B === 8 && r.seq_len === 16384);
+const qwenB8S16 = e2e.qwen3_32b_64layers.find((r) => r.B === 8 && r.seq_len === 16384);
+assert.equal(data.e2eDecode.maxHInDriftAcrossAllPoints, 0.0, 'All timed E2E replays must have 0.0 h_in drift');
+assert.equal(data.e2eDecode.maxMetalVsMlxH0DiffAcrossAllPoints, 0.0, 'Metal and MLX timed runners must share bit-identical h0 (0.0 diff)');
+assert.equal(data.e2eDecode.allH0Sha256Match, true, 'All 24 E2E points must have matching Metal and MLX h0_sha256');
+assert.equal(data.e2eDecode.int8KvScaleDtypes.metalGraph, 'float32', 'MetalGraph INT8 KV scale dtype must be disclosed as float32');
+assert.equal(data.e2eDecode.int8KvScaleDtypes.mlxInt8Kv, 'float16', 'MLX INT8-KV scale dtype must be disclosed as float16');
+for (const modelKey of ['llama3_8b', 'qwen3_32b']) {
+  const chk = data.e2eDecode.w4a16DistributionChecks[modelKey];
+  assert.equal(chk.matched_distribution_verified, true, `${modelKey} W4A16 nibble distribution must be verified`);
+  assert.ok(chk.metal_topbit_rate >= 0.42 && chk.metal_topbit_rate <= 0.58, `${modelKey} Metal top-bit rate out of range`);
+  assert.ok(chk.mlx_topbit_rate >= 0.42 && chk.mlx_topbit_rate <= 0.58, `${modelKey} MLX top-bit rate out of range`);
+  assert.equal(chk.metal_lane7_unique_nibbles, 16);
+  assert.equal(chk.mlx_lane7_unique_nibbles, 16);
+}
+assert.equal(data.e2eDecode.multiReplayCheck.maxHInDriftVsH0, 0.0, 'Multi-replay check h_in drift must be 0.0');
+assert.equal(data.e2eDecode.multiReplayCheck.maxHOutReplayDrift, 0.0, 'Multi-replay check h_out drift must be 0.0');
+assert.equal(data.e2eDecode.qwen3_32b.geometry.n_q, 64, 'Official Qwen3-32B must have n_q=64');
+assert.equal(data.e2eDecode.qwen3_32b.geometry.q_dim, 8192, 'Official Qwen3-32B must have q_dim=8192');
+assert.equal(data.e2eDecode.qwen3_32b.geometry.d_model, 5120, 'Official Qwen3-32B must have d_model=5120');
+assert.equal(data.e2eDecode.qwen3_32b.kvRingBufferReuse, true, 'Qwen3-32B must disclose KV ring-buffer reuse');
+assert.equal(data.e2eDecode.qwen3_32b.logicalWeightBytes, qwenB8S16.metal_gpu.logical_weight_bytes);
+assert.equal(data.e2eDecode.qwen3_32b.residentWeightBytes, qwenB8S16.metal_gpu.resident_weight_bytes);
+assert.equal(data.e2eDecode.qwen3_32b.b8s16k.metalLogicalKvBytes, qwenB8S16.metal_gpu.logical_kv_bytes);
+assert.equal(data.e2eDecode.qwen3_32b.b8s16k.metalResidentKvBytes, qwenB8S16.metal_gpu.resident_kv_bytes);
+assert.equal(data.e2eDecode.llama3_8b.kvRingBufferReuse, false, 'Llama-3-8B has 32/32 distinct layers');
+assert.equal(data.e2eDecode.llama3_8b.b8s16k.metalLogicalKvBytes, llamaB8S16.metal_gpu.logical_kv_bytes);
+assert.equal(data.e2eDecode.llama3_8b.b8s16k.metalResidentKvBytes, llamaB8S16.metal_gpu.resident_kv_bytes);
+approxEq(data.e2eDecode.llama3_8b.b8s16k.metalWallTokS, llamaB8S16.metal_wall.tokens_per_sec_total, 1e-6);
+approxEq(data.e2eDecode.qwen3_32b.b8s16k.metalWallTokS, qwenB8S16.metal_wall.tokens_per_sec_total, 1e-6);
+console.log('✓ Verified E2E decode non-aliasing (0.0 drift), Qwen3-32B n_q=64, and distinct logical vs resident bytes');
+
 // 4. Static SEO, JSON-LD, anti-marketing, zero-UI-narration, PII & CSS radius audit
 const srcFiles = [];
 function collectFiles(dir) {
@@ -169,8 +203,8 @@ collectFiles(path.join(WEB_DIR, 'src'));
 srcFiles.push(path.join(WEB_DIR, 'index.html'));
 
 const forbidden = [
-  { re: new RegExp(['', 'Users', ''].join('/')), label: 'local home path (/Users/)' },
-  { re: new RegExp(['', 'home', ''].join('/')), label: 'local home path (/home/)' },
+  { re: new RegExp(['', 'Users', ''].join('/')), label: 'local home path (macOS)' },
+  { re: new RegExp(['', 'home', ''].join('/')), label: 'local home path (Linux)' },
   { re: /@[a-z0-9.-]+\.(com|edu|org|io)/i, label: 'personal email' },
   { re: /Independent Researcher/i, label: 'placeholder affiliation' },
   { re: /\bin seconds\b/i, label: 'marketing fluff ("in seconds")' },

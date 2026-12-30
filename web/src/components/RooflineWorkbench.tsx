@@ -9,14 +9,15 @@ import {
   type WorkloadEntry,
 } from '../data/types.ts';
 import { InfoTooltip } from './InfoTooltip.tsx';
+import { VideoExplainer } from './VideoExplainer.tsx';
 
 const data = rawData as KernelsData;
 
 const KERNEL_TABS: Array<{ id: KernelFilter; label: string }> = [
-  { id: 'all', label: 'All (14)' },
-  { id: 'k3', label: 'W4A16 SwiGLU' },
-  { id: 'k2', label: 'Split-KV GQA' },
-  { id: 'k1', label: 'RMSNorm + RoPE' },
+  { id: 'all', label: 'All' },
+  { id: 'k3', label: 'SwiGLU' },
+  { id: 'k2', label: 'GQA' },
+  { id: 'k1', label: 'RMSNorm' },
 ];
 
 const KERNEL_BADGE: Record<'k1' | 'k2' | 'k3', string> = {
@@ -515,71 +516,24 @@ export function RooflineWorkbench() {
         {/* Hero Title */}
         <div className="hero-header">
           <div>
-            <h1 className="hero-title">Exact GPU Decode Kernels</h1>
-            <p className="hero-lead">
-              Three fused Triton and Metal LLM decode kernels, verified against FP64 references across 24 shapes.
-            </p>
-          </div>
-          <div className="hero-meta-tag mono">
-            Triton 3.8 · Metal 3.1 · MIT
+            <h1 className="hero-title">
+              GPU Decode Kernels
+              <InfoTooltip
+                ariaLabel="About fused GPU decode kernels"
+                title="Why AI Decoding Waits on Memory"
+                content="When a language model writes one token at a time, the GPU spends most of its time hauling weights and cached history from main memory rather than doing math. Combining multiple steps into one on-chip kernel cuts extra memory round-trips so hardware runs closer to its true memory bandwidth while staying numerically exact against 64-bit reference code."
+              />
+            </h1>
           </div>
         </div>
 
-        {/* 4-Stat Summary Strip */}
-        <div className="stat-strip">
-          <div className="stat-cell">
-            <div className="stat-val mono stat-pine">
-              {data.summary.t4PeakGbS.toFixed(1)} <span className="stat-unit">GB/s</span>
-            </div>
-            <div className="stat-label">
-              Tesla T4 · {data.summary.t4PeakPctStream.toFixed(1)}% STREAM
-              <InfoTooltip
-                ariaLabel="Tesla T4 STREAM copy details"
-                title="NVIDIA Tesla T4 (SM75)"
-                content={`W4A16 SwiGLU Llama3-8B B=1 reaches ${data.summary.t4PeakGbS.toFixed(2)} GB/s (${data.summary.t4PeakPctStream.toFixed(2)}% of ${data.summary.t4StreamCopyGbS.toFixed(2)} GB/s measured STREAM copy; 75.9% of 320 GB/s peak) after a 128 MiB L2 cache flush.`}
-              />
-            </div>
-          </div>
-
-          <div className="stat-cell">
-            <div className="stat-val mono stat-pine">
-              {data.summary.m4PeakGbS.toFixed(1)} <span className="stat-unit">GB/s</span>
-            </div>
-            <div className="stat-label">
-              Apple M4 Max · {data.summary.m4PeakPctStream.toFixed(1)}% STREAM
-              <InfoTooltip
-                ariaLabel="Apple M4 Max STREAM copy details"
-                title="Apple M4 Max (Metal 3.1)"
-                content={`W4A16 SwiGLU Llama3-70B B=1 reaches ${data.summary.m4PeakGbS.toFixed(2)} GB/s (${data.summary.m4PeakPctStream.toFixed(2)}% of ${data.summary.m4StreamCopyGbS.toFixed(1)} GB/s measured STREAM copy; 72.3% of 546 GB/s peak) using GPU hardware timestamps after a 128 MiB SLC flush.`}
-              />
-            </div>
-          </div>
-
-          <div className="stat-cell">
-            <div className="stat-val mono">{data.summary.kernelCount}</div>
-            <div className="stat-label">
-              Fused Decode Kernels
-              <InfoTooltip
-                ariaLabel="Three fused decode kernels"
-                title="Fused Kernel Suite"
-                content="K1: RMSNorm + NeoX RoPE + INT8 KV scatter. K2: Split-KV INT8 GQA decode attention. K3: W4A16 groupwise INT4 GEMV + SwiGLU MLP."
-              />
-            </div>
-          </div>
-
-          <div className="stat-cell">
-            <div className="stat-val mono">{data.summary.parityCaseCount} / {data.summary.parityCaseCount}</div>
-            <div className="stat-label">
-              FP64 Parity Shapes
-              <InfoTooltip
-                ariaLabel="FP64 parity coverage"
-                title="Exact FP64 Oracle"
-                content="Every kernel passes 24/24 test cases (7 K1, 9 K2, 8 K3) on both Triton and Metal against an FP64 NumPy/PyTorch reference with 0 NaN/Inf."
-                align="right"
-              />
-            </div>
-          </div>
-        </div>
+        {/* Explainer Cinema Stage */}
+        <VideoExplainer
+          slug="gpu_serving_kernels"
+          title="Why Modern GPUs Spend Most of Their Time Waiting for Memory"
+          durationLabel="2:42"
+          version="9d82aa55"
+        />
 
         {/* Main Hardware Roofline & Bandwidth Workbench Card */}
         <div className="card workbench-card">
@@ -592,7 +546,7 @@ export function RooflineWorkbench() {
                 className={`seg-btn${hwId === 't4' ? ' active' : ''}`}
                 onClick={() => setHwId('t4')}
               >
-                NVIDIA Tesla T4 <span className="seg-sub mono">Triton</span>
+                Tesla T4
               </button>
               <button
                 type="button"
@@ -601,7 +555,7 @@ export function RooflineWorkbench() {
                 className={`seg-btn${hwId === 'm4max' ? ' active' : ''}`}
                 onClick={() => setHwId('m4max')}
               >
-                Apple M4 Max <span className="seg-sub mono">Metal 3.1</span>
+                M4 Max
               </button>
             </div>
 
@@ -644,15 +598,14 @@ export function RooflineWorkbench() {
               <div className="pane-header">
                 <div className="pane-title-row">
                   <span className="pane-title">
-                    {hw.shortName} · {chartMode === 'bandwidth' ? 'Memory Bandwidth' : 'Log-Log Roofline'}
+                    {hw.shortName}
                   </span>
                   <InfoTooltip
-                    ariaLabel="Cache flush and byte counting method"
-                    title="Cold-Cache Roofline Method"
-                    content={`Every timed run flushes ${hw.cacheFlushMib} MiB of ${hw.cacheLabel} cache first. Bandwidth uses minimum algorithmic bytes from roofline.py divided by median kernel GPU time.`}
+                    ariaLabel="Hardware specs and cold-cache method"
+                    title={`${hw.shortName} Test Method`}
+                    content={`Before every timed run, we flush ${hw.cacheFlushMib} MiB of ${hw.cacheLabel} cache so numbers reflect real main-memory speed. Bandwidth divides the minimum bytes the math needs by the median GPU kernel time. Stack: ${hw.stack}.`}
                   />
                 </div>
-                <span className="pane-meta mono">{hw.archTag}</span>
               </div>
 
               <div className="chart-wrap">
@@ -678,16 +631,13 @@ export function RooflineWorkbench() {
 
               <div className="chart-legend">
                 <span className="legend-item">
-                  <span className="swatch swatch-pine" /> Fused kernel
+                  <span className="swatch swatch-pine" /> Fused
                 </span>
                 <span className="legend-item">
-                  <span className="swatch swatch-cobalt" /> Fastest baseline
+                  <span className="swatch swatch-cobalt" /> Best base
                 </span>
                 <span className="legend-item">
-                  <span className="swatch swatch-vermilion" /> PyTorch eager
-                </span>
-                <span className="legend-item mono">
-                  STREAM {hw.empiricalStreamCopyBwGbS.toFixed(1)} GB/s
+                  <span className="swatch swatch-vermilion" /> Eager
                 </span>
               </div>
             </div>
@@ -712,66 +662,76 @@ export function RooflineWorkbench() {
                 </select>
               </div>
 
-              <div className="shape-banner mono">{activeWorkload.shapeText}</div>
-
-              <div className="kpi-grid">
-                <div className="kpi-box">
-                  <div className="kpi-k">Achieved BW</div>
-                  <div className="kpi-v mono kpi-pine">
-                    {activeWorkload.fused.achievedGbS.toFixed(1)} GB/s
-                  </div>
-                  <div className="kpi-sub mono">
-                    {activeWorkload.fused.pctStreamBw.toFixed(1)}% STREAM · {activeWorkload.fused.pctPeakBw.toFixed(1)}% peak
-                  </div>
-                </div>
-
-                <div className="kpi-box">
-                  <div className="kpi-k">
-                    {hwId === 'm4max' ? 'Metal GPU / Wall' : 'Triton Latency'}
-                  </div>
-                  <div className="kpi-v mono">
-                    {activeWorkload.fused.medianMs.toFixed(4)} ms
-                  </div>
-                  <div className="kpi-sub mono">
-                    {activeWorkload.fused.wallMedianMs !== undefined
-                      ? `wall ${activeWorkload.fused.wallMedianMs.toFixed(4)} ms · p95 ${activeWorkload.fused.p95Ms.toFixed(4)}`
-                      : `p95 ${activeWorkload.fused.p95Ms.toFixed(4)} ms`}
-                  </div>
-                </div>
-
-                <div className="kpi-box">
-                  <div className="kpi-k">DRAM Traffic</div>
-                  <div className="kpi-v mono">{formatBytes(activeWorkload.bytes)}</div>
-                  <div className="kpi-sub mono">
-                    AI {activeWorkload.arithmeticIntensity.toFixed(2)} FLOP/B
-                  </div>
-                </div>
-
-                <div className="kpi-box">
-                  <div className="kpi-k">FP64 Max Error</div>
-                  <div className="kpi-v mono">{formatErr(activeWorkload.parityMaxErr)}</div>
-                  <div className="kpi-sub mono">
-                    {activeWorkload.parityInt8LsbDiff !== undefined
-                      ? `INT8 diff ≤ ${activeWorkload.parityInt8LsbDiff} LSB`
-                      : '0 NaN / Inf'}
-                  </div>
-                </div>
+              <div className="shape-banner mono">
+                {activeWorkload.shapeText}
+                <InfoTooltip
+                  ariaLabel="Benchmark environment stack"
+                  title="Test Environment"
+                  content={`Measured on ${hw.shortName} using ${hw.stack}.`}
+                  align="right"
+                />
               </div>
+
+              <dl className="inspector-spec-list">
+                <div className="inspector-spec-row">
+                  <dt className="inspector-spec-key">Bandwidth</dt>
+                  <dd className="inspector-spec-val mono kpi-pine">
+                    {activeWorkload.fused.achievedGbS.toFixed(1)} GB/s{' '}
+                    <span className="inspector-spec-sub">
+                      ({activeWorkload.fused.pctStreamBw.toFixed(1)}% STREAM)
+                    </span>
+                  </dd>
+                </div>
+
+                <div className="inspector-spec-row">
+                  <dt className="inspector-spec-key">Latency</dt>
+                  <dd className="inspector-spec-val mono">
+                    {activeWorkload.fused.medianMs.toFixed(4)} ms{' '}
+                    <span className="inspector-spec-sub">
+                      (p95 {activeWorkload.fused.p95Ms.toFixed(4)})
+                    </span>
+                  </dd>
+                </div>
+
+                <div className="inspector-spec-row">
+                  <dt className="inspector-spec-key">Traffic</dt>
+                  <dd className="inspector-spec-val mono">
+                    {formatBytes(activeWorkload.bytes)}{' '}
+                    <span className="inspector-spec-sub">
+                      ({activeWorkload.arithmeticIntensity.toFixed(2)} FLOP/B)
+                    </span>
+                  </dd>
+                </div>
+
+                <div className="inspector-spec-row">
+                  <dt className="inspector-spec-key">FP64 Diff</dt>
+                  <dd className="inspector-spec-val mono">
+                    {formatErr(activeWorkload.parityMaxErr)}{' '}
+                    <span className="inspector-spec-sub">
+                      (
+                      {activeWorkload.parityInt8LsbDiff !== undefined
+                        ? `≤${activeWorkload.parityInt8LsbDiff} LSB`
+                        : '0 NaN'}
+                      )
+                    </span>
+                  </dd>
+                </div>
+              </dl>
 
               <div className="baseline-table-wrap">
                 <table className="compact-table">
                   <thead>
                     <tr>
                       <th>Baseline</th>
-                      <th className="num">Median</th>
-                      <th className="num">BW</th>
+                      <th className="num">ms</th>
+                      <th className="num">GB/s</th>
                       <th className="num">
-                        {hwId === 'm4max' ? 'Wall Speedup' : 'Speedup'}
+                        Speedup
                         {hwId === 'm4max' && (
                           <InfoTooltip
                             ariaLabel="Metal Wall vs GPU speedup note"
-                            title="Wall vs GPU Timing"
-                            content="Metal speedups compare host-synchronized Wall time vs PyTorch MPS Wall time. GPU-only hardware timestamp speedups appear in parentheses."
+                            title="Wall Clock vs. GPU Timer"
+                            content="Apple Metal speedups compare full end-to-end wall clock time against standard PyTorch MPS wall time. GPU-only hardware-timer speedups are shown in parentheses."
                             align="right"
                           />
                         )}
@@ -782,7 +742,7 @@ export function RooflineWorkbench() {
                     {activeWorkload.baselines.map((b) => (
                       <tr key={b.id}>
                         <td>{b.name}</td>
-                        <td className="num mono">{b.medianMs.toFixed(4)} ms</td>
+                        <td className="num mono">{b.medianMs.toFixed(3)}</td>
                         <td className="num mono">{b.achievedGbS.toFixed(1)}</td>
                         <td className="num mono">
                           <span className={b.speedup >= 1 ? 'speedup-pos' : 'speedup-neg'}>
@@ -797,8 +757,6 @@ export function RooflineWorkbench() {
                   </tbody>
                 </table>
               </div>
-
-              <div className="stack-footnote mono">{hw.stack}</div>
             </div>
           </div>
         </div>

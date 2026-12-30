@@ -45,6 +45,12 @@ except ImportError:  # pragma: no cover
     pytest = None  # type: ignore
 
 
+def _check(cond: bool, msg: str = "Triton parity check failed") -> None:
+    """Unconditional (-OB-safe) invariant check raising AssertionError on failure."""
+    if not cond:
+        raise AssertionError(msg)
+
+
 def _make_rope_tables(max_seq: int, D: int, base: float = 500000.0):
     half = D // 2
     inv_freq = 1.0 / (base ** (np.arange(0, half, dtype=np.float64) / half))
@@ -124,15 +130,24 @@ def test_triton_kernel1_shapes_and_edges():
         ks_o = ks_t.cpu().numpy()
         vs_o = vs_t.cpu().numpy()
 
-        assert np.all(np.isfinite(q_o)) and np.all(np.isfinite(ks_o)) and np.all(np.isfinite(vs_o))
+        _check(
+            bool(np.all(np.isfinite(q_o)) and np.all(np.isfinite(ks_o)) and np.all(np.isfinite(vs_o))),
+            f"Non-finite Triton K1 outputs in mode={mode}",
+        )
         q_err = float(np.max(np.abs(q_o.astype(np.float32) - q_ref.astype(np.float32))))
         q_mag = float(np.max(np.abs(q_ref.astype(np.float32)))) + 1.0
-        assert q_err <= 2e-3 * q_mag, f"Triton K1 Q err {q_err} in mode={mode}"
+        _check(q_err <= 2e-3 * q_mag, f"Triton K1 Q err {q_err} in mode={mode}")
         ks_rel = float(np.max(np.abs(ks_o - ks_ref) / np.maximum(np.abs(ks_ref), 1e-12)))
         vs_rel = float(np.max(np.abs(vs_o - vs_ref) / np.maximum(np.abs(vs_ref), 1e-12)))
-        assert ks_rel <= 2e-5 and vs_rel <= 2e-5, f"Triton K1 scale err {ks_rel}, {vs_rel}"
-        assert int(np.max(np.abs(kc_o.astype(np.int32) - kc_ref.astype(np.int32)))) <= 1
-        assert int(np.max(np.abs(vc_o.astype(np.int32) - vc_ref.astype(np.int32)))) <= 1
+        _check(ks_rel <= 2e-5 and vs_rel <= 2e-5, f"Triton K1 scale err {ks_rel}, {vs_rel}")
+        _check(
+            int(np.max(np.abs(kc_o.astype(np.int32) - kc_ref.astype(np.int32)))) <= 1,
+            f"Triton K1 K_cache int8 diff > 1 in mode={mode}",
+        )
+        _check(
+            int(np.max(np.abs(vc_o.astype(np.int32) - vc_ref.astype(np.int32)))) <= 1,
+            f"Triton K1 V_cache int8 diff > 1 in mode={mode}",
+        )
 
 
 def test_triton_kernel2_gqa_shapes_and_edges():
@@ -186,10 +201,10 @@ def test_triton_kernel2_gqa_shapes_and_edges():
         )
         torch.cuda.synchronize()
         out = out_t.cpu().numpy()
-        assert np.all(np.isfinite(out)), f"Non-finite Triton GQA output in mode={mode}"
+        _check(bool(np.all(np.isfinite(out))), f"Non-finite Triton GQA output in mode={mode}")
         err = float(np.max(np.abs(out.astype(np.float32) - ref.astype(np.float32))))
         mag = float(np.max(np.abs(ref.astype(np.float32)))) + 1.0
-        assert err <= 3e-3 * mag, f"Triton GQA max err {err} (mag={mag}) for case {idx}"
+        _check(err <= 3e-3 * mag, f"Triton GQA max err {err} (mag={mag}) for case {idx}")
 
 
 def test_triton_kernel3_w4a16_shapes_and_edges():
@@ -238,17 +253,17 @@ def test_triton_kernel3_w4a16_shapes_and_edges():
 
         ref_swiglu = ref_w4a16_swiglu_gemv_np(x, wg_q, sg, zg, wu_q, su, zu, group_size=G)
         out_swiglu = triton_w4a16_swiglu_gemv(x_t, wg_t, sg_t, zg_t, wu_t, su_t, zu_t, group_size=G).cpu().numpy()
-        assert np.all(np.isfinite(out_swiglu))
+        _check(bool(np.all(np.isfinite(out_swiglu))), f"Non-finite Triton W4A16 SwiGLU output for case {idx}")
         err_sw = float(np.max(np.abs(out_swiglu.astype(np.float32) - ref_swiglu.astype(np.float32))))
         mag_sw = float(np.max(np.abs(ref_swiglu.astype(np.float32)))) + 1.0
-        assert err_sw <= 3e-3 * mag_sw, f"Triton W4A16 SwiGLU err {err_sw} for case {idx}"
+        _check(err_sw <= 3e-3 * mag_sw, f"Triton W4A16 SwiGLU err {err_sw} for case {idx}")
 
         ref_gemv = ref_w4a16_gemv_np(x, wg_q, sg, zg, group_size=G)
         out_gemv = triton_w4a16_gemv(x_t, wg_t, sg_t, zg_t, group_size=G).cpu().numpy()
-        assert np.all(np.isfinite(out_gemv))
+        _check(bool(np.all(np.isfinite(out_gemv))), f"Non-finite Triton W4A16 GEMV output for case {idx}")
         err_gv = float(np.max(np.abs(out_gemv.astype(np.float32) - ref_gemv.astype(np.float32))))
         mag_gv = float(np.max(np.abs(ref_gemv.astype(np.float32)))) + 1.0
-        assert err_gv <= 3e-3 * mag_gv, f"Triton W4A16 GEMV err {err_gv} for case {idx}"
+        _check(err_gv <= 3e-3 * mag_gv, f"Triton W4A16 GEMV err {err_gv} for case {idx}")
 
 
 if __name__ == "__main__":

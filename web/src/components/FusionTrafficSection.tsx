@@ -5,6 +5,18 @@ import { InfoTooltip } from './InfoTooltip.tsx';
 
 const data = rawData as KernelsData;
 
+const SHORT_TAB_LABEL: Record<KernelId, string> = {
+  k3: 'SwiGLU',
+  k2: 'GQA',
+  k1: 'RMSNorm',
+};
+
+const PLAIN_FUSION_NOTES: Record<KernelId, string> = {
+  k3: 'Compresses model weights to 4 bits and unpacks them straight inside fast on-chip registers, so full 16-bit weight matrices never touch main GPU memory.',
+  k2: 'Streams compressed 8-bit key and value history pages straight into fast on-chip memory and unpacks them on the fly, skipping full 16-bit cache traffic.',
+  k1: 'Combines roughly 10 separate PyTorch steps—normalization, rotary positioning, and 8-bit cache packing—into one GPU launch so intermediate vectors never bounce back to main memory.',
+};
+
 function splitTwoLines(text: string): [string, string | null] {
   const parts = text.split('\n');
   return [parts[0] ?? text, parts[1] ?? null];
@@ -43,10 +55,14 @@ export function FusionTrafficSection() {
       <div className="container">
         <div className="section-head">
           <div>
-            <h2 className="section-title">Memory-Traffic Fusion</h2>
-            <p className="section-sub">
-              One register pass removes extra memory reads and writes.
-            </p>
+            <h2 className="section-title">
+              Memory Fusion
+              <InfoTooltip
+                ariaLabel="How single-pass kernel fusion cuts memory traffic"
+                title={`${pipeline.symbol} · ${pipeline.exampleConfig}`}
+                content={`Keeping intermediate numbers inside fast on-chip registers eliminates wasted round-trips to main GPU memory. ${PLAIN_FUSION_NOTES[pipeline.id]}`}
+              />
+            </h2>
           </div>
           <div className="pill-group" role="tablist" aria-label="Kernel fusion pipeline">
             {data.fusionPipelines.map((p) => (
@@ -58,7 +74,7 @@ export function FusionTrafficSection() {
                 className={`pill-btn${p.id === activeId ? ' active' : ''}`}
                 onClick={() => setActiveId(p.id)}
               >
-                {p.shortTitle}
+                {SHORT_TAB_LABEL[p.id]}
               </button>
             ))}
           </div>
@@ -66,14 +82,13 @@ export function FusionTrafficSection() {
 
         <div className="card fusion-card">
           <div className="fusion-meta-row">
-            <span className="mono fusion-symbol">{pipeline.symbol}</span>
-            <span className="mono fusion-config">{pipeline.exampleConfig}</span>
+            <span className="mono fusion-symbol">{pipeline.shortTitle}</span>
             <span className="fusion-reduction mono">
               {pipeline.reductionVsUnfused.toFixed(2)}× less traffic
               <InfoTooltip
                 ariaLabel="Traffic calculation formula"
-                title="Exact Byte Traffic"
-                content={pipeline.note}
+                title="How Byte Traffic Is Saved"
+                content={`Measured on ${pipeline.exampleConfig}. ${PLAIN_FUSION_NOTES[pipeline.id]}`}
                 align="right"
               />
             </span>
@@ -97,7 +112,7 @@ export function FusionTrafficSection() {
 
               {/* Top Band Label */}
               <text x={padX} y={18} className="svg-band-label svg-band-verm">
-                Unfused eager ({pipeline.unfusedLaunches})
+                Unfused ({pipeline.unfusedLaunches})
               </text>
 
               {/* Unfused Stages + Vermilion DRAM Round-Trips */}
@@ -106,6 +121,7 @@ export function FusionTrafficSection() {
                 const cx = x + stageW / 2;
                 return (
                   <g key={st.label}>
+                    <title>{`${st.label}: ${st.mem}`}</title>
                     <rect
                       x={x}
                       y={28}
@@ -161,7 +177,7 @@ export function FusionTrafficSection() {
                 textAnchor="middle"
                 className="svg-bus-label mono"
               >
-                Global Memory · GDDR6 (T4) / Unified Memory (M4 Max)
+                GPU Memory
               </text>
 
               {/* Single-Pass Read & Write Arrows */}
@@ -219,7 +235,7 @@ export function FusionTrafficSection() {
                 strokeWidth="1.5"
               />
               <text x={fPadX + 12} y={182} className="svg-band-label svg-band-pine">
-                Fused kernel ({pipeline.fusedLaunches}) · On-chip registers &amp; SRAM
+                Fused ({pipeline.fusedLaunches}) · On-chip
               </text>
 
               {fusedSteps.map((step, idx) => {
@@ -228,6 +244,7 @@ export function FusionTrafficSection() {
                 const [l1, l2] = splitTwoLines(step);
                 return (
                   <g key={step}>
+                    <title>{step.replace('\n', ' ')}</title>
                     <rect
                       x={x}
                       y={192}
@@ -255,16 +272,12 @@ export function FusionTrafficSection() {
                   </g>
                 );
               })}
-
-              <text x={svgW / 2} y={272} textAnchor="middle" className="svg-caption">
-                Intermediates stay on chip instead of writing back to global memory.
-              </text>
             </svg>
           </div>
 
           <div className="traffic-bars">
             <div className="traffic-row">
-              <div className="traffic-label">Fused kernel</div>
+              <div className="traffic-label">Fused</div>
               <div className="traffic-track">
                 <div className="traffic-fill fill-pine" style={{ width: `${fusedPct}%` }} />
               </div>
@@ -273,7 +286,7 @@ export function FusionTrafficSection() {
 
             {pipeline.denseFp16Bytes !== null && pipeline.denseFp16Label && (
               <div className="traffic-row">
-                <div className="traffic-label">{pipeline.denseFp16Label}</div>
+                <div className="traffic-label">FP16</div>
                 <div className="traffic-track">
                   <div className="traffic-fill fill-cobalt" style={{ width: `${fp16Pct}%` }} />
                 </div>
@@ -284,7 +297,7 @@ export function FusionTrafficSection() {
             )}
 
             <div className="traffic-row">
-              <div className="traffic-label">{pipeline.unfusedLabel}</div>
+              <div className="traffic-label">Unfused</div>
               <div className="traffic-track">
                 <div className="traffic-fill fill-vermilion" style={{ width: '100%' }} />
               </div>

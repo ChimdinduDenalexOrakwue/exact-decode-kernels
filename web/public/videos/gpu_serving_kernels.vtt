@@ -1,0 +1,152 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:05.703
+Modern graphics chips can multiply
+trillions of numbers every single second.
+
+00:00:05.703 --> 00:00:10.171
+Yet while writing AI replies, most of that
+
+00:00:10.171 --> 00:00:13.090
+giant compute floor
+sits waiting on memory.
+
+00:00:13.810 --> 00:00:17.290
+To generate just one
+next word, the chip hauls
+
+00:00:17.290 --> 00:00:20.111
+billions of weights
+across a narrow bridge.
+
+00:00:20.111 --> 00:00:26.630
+Your entire chat history travels alongside
+them for one brief flash of math.
+
+00:00:27.310 --> 00:00:30.382
+A roofline diagram exposes
+this hardware limit right away.
+
+00:00:30.382 --> 00:00:33.812
+Speed climbs the memory
+ramp before reaching the
+
+00:00:33.812 --> 00:00:36.500
+compute ceiling, trapping
+word writing below.
+
+00:00:37.200 --> 00:00:41.280
+Step one aligns memory fetches bumper
+to bumper with zero wasted gaps.
+
+00:00:41.280 --> 00:00:44.017
+Well-tuned kernels pack the memory bridge
+
+00:00:44.017 --> 00:00:47.305
+completely full, reaching
+peak hardware bandwidth.
+
+00:00:48.455 --> 00:00:51.017
+Once the bridge runs completely saturated,
+
+00:00:51.017 --> 00:00:53.473
+faster math cores cannot help at all.
+
+00:00:53.473 --> 00:00:56.802
+The only way to accelerate is shrinking
+
+00:00:56.802 --> 00:01:00.085
+the cargo: model weights and chat history.
+
+00:01:00.765 --> 00:01:04.771
+First, compress bulky 16-bit weights
+down into compact 4-bit bundles.
+
+00:01:04.771 --> 00:01:07.953
+Four weights now ride shoulder
+to shoulder, unpacking
+
+00:01:07.953 --> 00:01:10.060
+inside rapid chip
+registers before computing.
+
+00:01:10.760 --> 00:01:16.626
+Next comes the growing memory giant:
+your entire conversation history.
+
+00:01:16.626 --> 00:01:20.865
+Every added word appends
+another heavy block,
+
+00:01:20.865 --> 00:01:25.000
+eventually flooding the
+memory bridge on long chats.
+
+00:01:25.720 --> 00:01:29.120
+A hybrid memory engine tames
+that rising flood cleanly.
+
+00:01:29.120 --> 00:01:33.219
+Pairing compressed history
+pages with a compact rolling
+
+00:01:33.219 --> 00:01:36.475
+summary shrinks chat
+traffic down dramatically.
+
+00:01:37.775 --> 00:01:44.243
+One final bottleneck waits
+quietly right at the front door.
+
+00:01:44.243 --> 00:01:47.326
+Before the GPU reads your prompt, one slow
+
+00:01:47.326 --> 00:01:50.305
+CPU core slices text into word pieces.
+
+00:01:50.985 --> 00:01:53.700
+Zoom directly onto the
+raw letters of a sentence.
+
+00:01:53.700 --> 00:01:58.482
+A serial splitter creeps
+pair by pair, merging
+
+00:01:58.482 --> 00:02:01.905
+one winning pair while
+thousands of cores wait.
+
+00:02:02.585 --> 00:02:07.739
+Parallel GPU merge waves replace
+that crawl with synchronized bursts.
+
+00:02:07.739 --> 00:02:10.805
+Scoring every letter
+gap simultaneously lets
+
+00:02:10.805 --> 00:02:13.720
+every local peak merge
+together in one flash.
+
+00:02:15.220 --> 00:02:18.291
+Because local peaks
+never touch each other,
+
+00:02:18.291 --> 00:02:21.355
+parallel merges never collide or drift.
+
+00:02:21.355 --> 00:02:24.138
+In just a few waves, the GPU produces the
+
+00:02:24.138 --> 00:02:26.860
+exact same word pieces as serial scanning.
+
+00:02:28.010 --> 00:02:32.161
+Pull back, and the entire
+graphics pipeline hums in harmony.
+
+00:02:32.161 --> 00:02:35.991
+Respect memory bandwidth physics, and the
+
+00:02:35.991 --> 00:02:39.250
+sleeping compute floor wakes up at last.

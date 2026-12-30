@@ -391,11 +391,13 @@ def triton_w4a16_swiglu_gemv(
     group_size: int = 128,
 ) -> torch.Tensor:
     """Fused W4A16 groupwise INT4 dequant-GEMV + SwiGLU MLP on NVIDIA GPU."""
-    assert x.is_cuda and w_gate_packed.is_cuda and w_up_packed.is_cuda
+    if not (x.is_cuda and w_gate_packed.is_cuda and w_up_packed.is_cuda):
+        raise AssertionError("triton_w4a16_swiglu_gemv requires CUDA tensors")
     B, K = x.shape
     N, K_packed = w_gate_packed.shape
     num_groups = s_gate.shape[1]
-    assert group_size >= 8 and group_size % 8 == 0
+    if not (group_size >= 8 and group_size % 8 == 0):
+        raise AssertionError(f"group_size must be a multiple of 8, got {group_size}")
 
     x_c = x.contiguous()
     wg_c = w_gate_packed.contiguous()
@@ -450,11 +452,13 @@ def triton_w4a16_gemv(
     group_size: int = 128,
 ) -> torch.Tensor:
     """Standalone fused W4A16 groupwise INT4 dequant-GEMV on NVIDIA GPU."""
-    assert x.is_cuda and w_packed.is_cuda
+    if not (x.is_cuda and w_packed.is_cuda):
+        raise AssertionError("triton_w4a16_gemv requires CUDA tensors")
     B, K = x.shape
     N, K_packed = w_packed.shape
     num_groups = scales.shape[1]
-    assert group_size >= 8 and group_size % 8 == 0
+    if not (group_size >= 8 and group_size % 8 == 0):
+        raise AssertionError(f"group_size must be a multiple of 8, got {group_size}")
 
     x_c = x.contiguous()
     w_c = w_packed.contiguous()

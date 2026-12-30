@@ -1,153 +1,122 @@
-# `exact-decode-kernels`: Memory-Roofline Fused GPU Kernels for FP64-Verified LLM Decoding
+# Exact GPU Decode Kernels (`exact-decode-kernels`)
 
+[![Live Explorer](https://img.shields.io/badge/Live_Explorer-exact--decode--kernels.pages.dev-16735B)](https://exact-decode-kernels.pages.dev)
 [![CI](https://github.com/ChimdinduDenalexOrakwue/exact-decode-kernels/actions/workflows/ci.yml/badge.svg)](https://github.com/ChimdinduDenalexOrakwue/exact-decode-kernels/actions/workflows/ci.yml)
-[![Backends](https://img.shields.io/badge/backends-Triton%20CUDA%20%7C%20Metal%203.1-C84B31)](#how-it-works-the-core-idea)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-2457C5)](#verify--run-locally)
-[![License: MIT](https://img.shields.io/badge/license-MIT-16735B)](LICENSE)
-[![ORCID](https://img.shields.io/badge/ORCID-0009--0003--9851--042X-A6CE39.svg)](https://orcid.org/0009-0003-9851-042X)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-## The Problem in Plain English
+> **Try the roofline explorer in your browser:** **[exact-decode-kernels.pages.dev](https://exact-decode-kernels.pages.dev)**.
 
-When a large language model writes an answer one token at a time, your GPU is almost never bottlenecked by arithmetic speed — it is **sitting idle waiting for bytes to arrive from memory**. Generating a single token (`B = 1`) forces the chip to stream gigabytes of model weights and the entire conversation's key-value (**KV**) cache out of main memory just to run a tiny handful of multiply-adds on each byte.
+## Why GPU Decoding Spends Most of Its Time Waiting
 
-That mismatch is the **memory wall**. Standard PyTorch execution makes it dramatically worse: every transformer layer fires off a chain of separate operations — normalizing activations, applying rotary position embeddings, quantizing and scattering the KV cache, expanding Grouped-Query Attention heads, unpacking 4-bit weights into full FP16 scratch matrices, multiplying, and gating. Each unfused step forces the GPU to write intermediate buffers out to slow global memory (HBM or Apple Silicon Unified Memory) only to haul them straight back in milliseconds later.
+When a language model writes one word at a time, modern GPUs do very little math per byte moved. Instead, they spend almost all their time hauling billions of weights and past attention caches (`KV caches`) from memory to compute cores.
 
-**`exact-decode-kernels`** eliminates those wasted round-trips by fusing all three autoregressive decode-step bottlenecks — **RMSNorm+RoPE+INT8 KV scatter**, **Split-KV INT8 GQA attention**, and **W4A16 (4-bit weights, 16-bit activations) groupwise SwiGLU GEMV** — in **Triton (NVIDIA CUDA)** and native **Metal 3.1 (Apple Silicon)**. Under strict cold-cache benchmarking, these kernels saturate **`100.3%` of empirical STREAM memory-copy bandwidth on NVIDIA Tesla T4 (`242.8 GB/s`)** and **`102.4%` on Apple M4 Max (`394.8 GB/s`)** (slightly exceeding 50/50 read/write STREAM copy because `B = 1` GEMV is `>99%` reads), while passing verification against an independent FP64 reference oracle across **24/24** adversarial edge-shape tests (`0.00e+00` error on `B = 1` W4A16 benchmark shapes, bit-exact untouched KV slots, `0` `NaN`/`Inf`).
+Standard eager PyTorch runs dozens of tiny steps back to back. Each step writes data out to main memory and reads it back again, wasting bandwidth and launch time.
 
-<p align="center">
-  <img src="docs/figures/roofline_bandwidth_ceiling.svg" alt="Cold-cache memory bandwidth roofline on NVIDIA Tesla T4 (Triton) and Apple M4 Max (Metal 3.1)" width="100%" />
-</p>
+**`exact-decode-kernels`** fuses those steps into custom GPU kernels for **NVIDIA CUDA (Triton)** and **Apple Silicon (Metal 3.1)**. Every single shape is checked against exact `FP64` math and timed after flushing `128 MiB` of GPU cache.
 
 ---
 
-## Why Standard Approaches Fall Short
+## What Is Inside
 
-- **Unfused pre-attention overhead & numerical fragility (Kernel 1):** Running Q/K RMSNorm, NeoX RoPE, per-head absmax reductions, symmetric INT8 quantization, and KV-cache scatter as ~10 eager PyTorch ops burns launch latency and global memory bandwidth — and naive inverse-RMS arithmetic overflows on extreme FP16 activations (`±1e4`) or collapses to `NaN` on denormals (`1e-30`).
-- **KV-cache bandwidth bloat in long-context GQA (Kernel 2):** Reading FP16 KV caches consumes twice the memory traffic of INT8, yet naive quantized attention dequantizes the entire KV cache back into FP16 global memory before invoking SDPA, erasing the savings.
-- **Dequantize-then-GEMM waste on 4-bit weights (Kernel 3):** Materializing dequantized FP16 weight matrices in HBM before calling cuBLAS or MPS adds a full global write and read pass, while naive 3D tensor unpacking in Triton spills registers and stalls well below hardware bandwidth.
-- **Warm-cache benchmark illusions:** Looping a microbenchmark over the same small tensor without flushing GPU caches reports inflated "L2 bandwidth" numbers that vanish during real multi-layer LLM decoding. Every single latency reported here flushes **128 MiB of L2 (CUDA)** or **128 MiB of Apple System-Level Cache (SLC)** before every timed iteration, compares against zero-copy `F.scaled_dot_product_attention(..., enable_gqa=True)`, and computes effective GB/s strictly from **minimum algorithmic global memory bytes** (`src/inference_kernels/roofline.py`).
+### 1. Three Core Fused Decode Kernels (`K1–K3`)
 
----
+1. **K1 — Fused Norm + RoPE + INT8 KV Write (`rmsnorm_rope_kv_quant`):** Packs ~10 eager ops into one GPU launch, cutting memory traffic **`4.83×`**. Safe across zeros, tiny denormals (`1e-30`), and large floats with zero `NaN`s.
+2. **K2 — Split-KV INT8 GQA Attention (`gqa_decode_int8_kv`):** Unpacks `INT8` keys and values on the fly inside fast GPU registers, cutting KV memory **`48.4%`** vs. `FP16`. Reaches **`302.8 GB/s`** (`74.6%` of STREAM Copy) on Apple M4 Max and up to **`13.87×`** over `torch.compile` on NVIDIA Tesla T4.
+3. **K3 — Fused 4-Bit Weight + SwiGLU MLP (`w4a16_swiglu_gemv`):** Unpacks `INT4` weights inside registers with zero spills. Hits **`242.8 GB/s` (`100.3%` STREAM)** on Tesla T4 and **`395.0 GB/s` (`97.3%` STREAM)** on Apple M4 Max at batch size `1`.
 
-## How It Works (The Core Idea)
+### 2. Persistent `MetalGraph` Runtime (Apple Silicon)
 
-### The Intuition: Touch Slow Memory Once, Compute Everything in Registers & SRAM
+Recording a full 32-layer Llama-3-8B step (`321` ops) into one `MTLCommandBuffer` cuts host launch cost from **`3,417 µs/op`** (stateless) and **`121.4 µs/op`** (1 op/buffer) down to **`1.33 µs/op`** at `256` ops/buffer (**`91×`** less launch cost).
 
-A decode kernel can never run faster than the time it takes to stream the minimum necessary model weights and KV bytes across the memory bus. Our design moves every intermediate step — normalization, rotary rotation, scale factors, 4-bit nibble unpacking, SiLU gating, and online softmax — into ultra-fast on-chip registers and shared SRAM so that every weight nibble and INT8 KV entry crosses slow global memory **exactly once**, while every edge case (odd dimensions, zero-length contexts, ragged batches, all-zeros, denormals, and `±1e4` extremes) is verified against an independent FP64 reference oracle.
+### 3. Frontier 2025/2026 Decode Kernels (Metal 3.1 & Triton)
 
-### Architecture of the Three Fused Kernels
-
-1. **Kernel 1 — Fused RMSNorm + NeoX RoPE + Symmetric INT8 KV Scatter (`rmsnorm_rope_kv_quant`)**
-   - Collapses ~10 unfused eager ops (Q/K RMSNorm, half-split RoPE, per-head absmax reductions, symmetric `[-127, 127]` INT8 quantization, and KV-cache scatter writes) into a single launch.
-   - Uses a 3-regime overflow/underflow-safe FP32 inverse-RMS path that keeps denormals (`1e-30`), extreme activations (`±1e4` FP16 / `±1e20` FP32), and all-zero vectors completely free of `NaN`/`Inf`.
-2. **Kernel 2 — Fused Split-KV GQA Decode Attention with On-the-Fly INT8 Dequant (`gqa_decode_int8_kv`)**
-   - Single-pass FP32 online softmax (`exp2`) dequantizing INT8 `K`/`V` tiles in registers/SRAM with zero FP16 KV materialization in HBM.
-   - **Triton:** Architecture-adaptive dispatch — SM80+ (Ampere/Ada/Hopper) runs factored Tensor-Core INT8-as-FP16 `tl.dot`; SM75 (Turing/T4, where Triton 3.x does not lower FP16 `tl.dot` to WMMA) runs a zero-dot vectorized Split-KV path sharing KV loads through L2. Both paths combine splits via exact FP32 log-sum-exp reduction.
-   - **Metal 3.1:** Cooperative 4-SIMD-group GQA SRAM tile loading `K_i8`/`V_i8` once via coalesced `char4` reads while each SIMD-group accumulates one query head strictly in scalar `float4` registers (zero spills), plus core-aware Split-KV combine.
-3. **Kernel 3 — Fused W4A16 (4-Bit Weights, 16-Bit Activations) Groupwise INT4 Dequant-GEMV + SwiGLU MLP (`w4a16_swiglu_gemv`, `w4a16_gemv`)**
-   - Evaluates `Y = SiLU(X @ dequant(W_gate)^T) * (X @ dequant(W_up)^T)` directly from packed `uint32` 4-bit weights (8 nibbles/word, affine `(q - z) * s`, `group_size in {64, 128}`) in one launch.
-   - **`B = 1` Decode:** Static `tl.static_range(8)` nibble unroll (eliminating 3D tensor register spills) + factored register FMA `s * (sum(x * q) - z * sum(x))` with 128–256B coalesced loads.
-   - **Batched Decode (`B = 2..64`):** FP16 Tensor-Core `tl.dot(..., out_dtype=tl.float32)` on SM80+ NVIDIA GPUs, zero-dot `B_TILE = 4` path on SM75 Turing, and zero-spill explicit scalar accumulators (`B_TILE = 4`) on Metal; supports arbitrary odd matrix dimensions `K` and `N` (`129, 513, 1539, 4103`, `131, 1027`).
+- **DeepSeek-V3 Latent Attention (`MLA`):** Cuts KV cache size **`56.9×–71.1×`** vs. standard `FP16` attention, hitting **`4.88 TFLOP/s`** at `H=128, S=8192`.
+- **INT4 & Bit-Exact OCP FP8-E4M3 KV Attention:** `INT4` cuts KV memory **`3.43×`** (`94.1 GB/s`), and bit-exact `FP8-E4M3` (`256/256` exact codes) reaches **`184.0 GB/s`**.
+- **PagedAttention Block Tables:** Handles non-contiguous physical pages with ragged lengths up to **`281.6 GB/s`** (`69.9%` STREAM) in `FP16` and **`164.8 GB/s`** in `INT8`.
+- **OCP Microscaling FP4 (`MXFP4`):** Bit-exact `4,060/4,060` normal `E2M1 + E8M0` decoding reaching **`361.7 GB/s`** (`89.8%` STREAM) on Llama-3-70B `B=1`.
 
 ---
 
-## Real-World Impact & Key Verified Cold-Cache Results
+## Verified Real-Hardware Benchmarks
 
-Across modern Llama-3 (`8B`/`70B`), Qwen-3 (`32B`), and Gemma-3 (`D = 256`) decode shapes, fusing memory traffic delivers **`3.73×–10.90×` faster `B=1` SwiGLU MLP** vs. cuBLAS FP16 and **`3.09×–4.56×` faster long-context GQA decode** vs. zero-copy FP16 SDPA (`9.21×–10.53×` vs. unfused INT8+SDPA) on NVIDIA Tesla T4 — and **`2.71×–3.44×` Wall-vs-Wall SwiGLU** plus **`8.48×–18.43×` Wall-vs-Wall GQA decode** on Apple M4 Max:
+All runs flush **`128 MiB`** of GPU cache before every timed step, anchor roofline percent to measured **STREAM Copy**, and match `FP64` reference outputs. Full raw JSON files live in [`benchmarks/results/`](benchmarks/results/).
 
-<p align="center">
-  <img src="docs/figures/speedup_wall_vs_wall.svg" alt="FP64-verified cold-cache decode speedups on NVIDIA Tesla T4 and Apple M4 Max" width="100%" />
-</p>
+### 1. NVIDIA Tesla T4 (CUDA 13.0, Triton 3.8.0, STREAM Copy `242.1 GB/s`)
 
-*Table legend: `B` = batch size, `S` = cached context length (tokens), `D` = attention head dimension, `STREAM` = empirical cold-cache memory-copy bandwidth benchmark.*
+| Kernel & Shape | Triton Median (ms) | Achieved BW (GB/s) | % STREAM | vs. Eager | vs. `torch.compile` | vs. FP16 Baseline | Max Err |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| K1 Llama3-8B `B=1` | 0.0111 | 2.1 | — | **76.28×** | **1.71×** | — | 1.22e-04 |
+| K1 Qwen3/Gemma3 `B=64 D=256` | 0.0553 | 52.8 | 21.8% | **10.00×** | **2.47×** | — | 1.95e-03 |
+| K2 Llama3-8B `B=1 S=16384` | 0.2708 | 127.8 | 52.8% | **10.48×** | **7.12×** | **4.24×** | 2.44e-04 |
+| K2 Gemma3 `B=4 S=4096 D=256` | 0.2726 | 125.2 | 51.7% | **10.53×** | **13.87×** | **4.56×** | 1.50e-05 |
+| K3 Llama3-8B MLP `B=1` | 0.2571 | **242.8** | **100.3%** | **92.72×** | **6.99×** | **3.73×** | 0.00e+00 |
+| K3 Qwen3-32B MLP `B=1` | 0.6535 | 213.2 | 88.0% | **79.44×** | **6.91×** | **10.90×** | 0.00e+00 |
+| K3 Llama3-70B MLP `B=1` | 2.0949 | 119.2 | 49.2% | **46.02×** | **4.13×** | **5.92×** | 0.00e+00 |
 
-### NVIDIA Tesla T4 (Triton 3.8 · CUDA 13.0 · PyTorch `2.14.1+cu130` · `242.1 GB/s` STREAM copy / `320.0 GB/s` spec peak)
+*Note on T4 batched `K3` (`B=4/16`):* On Turing `SM75`, Triton 3.8 uses a zero-dot FMA path that saturates memory at `B=1` (`100.3%` STREAM) yet becomes compute-limited vs. cuBLAS at `B=4/16` (`0.69×`/`0.19×`). On Ampere+ (`SM80+`), `K3` switches to Tensor-Core `tl.dot`.
 
-| Kernel & Config | Median (ms) | p95 (ms) | Achieved BW | % STREAM | Strongest Baseline (ms) | Speedup | Max Err (FP64) |
-| :--- | ---: | ---: | ---: | ---: | :--- | ---: | ---: |
-| **K3 W4A16 SwiGLU** · Llama3-8B `B=1` | `0.2571` | `0.2933` | **242.8 GB/s** | **100.3%** | cuBLAS FP16 (`0.9584`) | **3.73×** *(6.99× vs compile)* | `0.00e+00` |
-| **K3 W4A16 SwiGLU** · Qwen3-32B `B=1` | `0.6535` | `0.9308` | **213.2 GB/s** | **88.0%** | cuBLAS FP16 (`7.1231`) | **10.90×** *(6.91× vs compile)* | `0.00e+00` |
-| **K3 W4A16 SwiGLU** · Llama3-70B `B=1` | `2.0949` | `2.3601` | `119.2 GB/s` | `49.2%` | cuBLAS FP16 (`12.4116`) | **5.92×** *(4.13× vs compile)* | `0.00e+00` |
-| **K2 Split-KV INT8 GQA** · Llama3-8B `B=1, S=16384` | `0.2708` | `0.4034` | `127.8 GB/s` | `52.8%` | FP16 SDPA `enable_gqa` (`1.1486`) | **4.24×** *(10.48× vs INT8+SDPA)* | `2.44e-04` |
-| **K2 Split-KV INT8 GQA** · Gemma3 `B=4, S=4096, D=256` | `0.2726` | `0.3139` | `125.2 GB/s` | `51.7%` | FP16 SDPA `enable_gqa` (`1.2439`) | **4.56×** *(10.53× vs INT8+SDPA)* | `1.50e-05` |
-| **K2 Split-KV INT8 GQA** · Llama3-8B `B=8, S=4096` | `0.5734` | `0.7126` | `120.9 GB/s` | `49.9%` | FP16 SDPA `enable_gqa` (`1.7739`) | **3.09×** *(9.21× vs INT8+SDPA)* | `2.44e-04` |
-| **K1 RMSNorm+RoPE+KV** · Qwen3/Gemma3 `B=64, D=256` | `0.0553` | `0.0562` | `52.8 GB/s` | `21.8%` | `torch.compile` (`0.1367`) | **2.47×** *(10.00× vs eager)* | `1.95e-03` |
-| **K1 RMSNorm+RoPE+KV** · Llama3-8B `B=1` | `0.0111` | `0.0119` | `2.1 GB/s` | `0.9%` | `torch.compile` (`0.0189`) | **1.71×** *(76.28× vs eager)* | `1.22e-04` |
+### 2. Apple M4 Max (Metal 3.1, 40-Core GPU, STREAM Copy `405.9 GB/s`)
 
-### Apple M4 Max (Metal 3.1 · 40-Core GPU · PyTorch `2.7.1` MPS · `385.5 GB/s` STREAM copy / `546.0 GB/s` spec peak)
+Metal vs. PyTorch MPS speedups compare **wall time vs. wall time** (GPU kernel time shown alongside for transparency).
 
-Primary M4 Max speedups compare **end-to-end host-synchronized Wall time vs. Wall time** (`Metal Wall` vs. `torch.mps.synchronize()`). Achieved GB/s uses hardware GPU timestamps (`GPUStartTime`/`GPUEndTime`).
+| Kernel & Shape | Metal GPU (ms) | Metal Wall (ms) | Achieved BW (GB/s) | % STREAM | vs. MPS Eager (Wall / GPU) | vs. FP16 Baseline (Wall / GPU) | Max Err |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| K1 Qwen3/Gemma3 `B=64 D=256` | 0.0171 | 0.2348 | 170.8 | 42.1% | **23.70×** / 325.4× | — | 9.77e-04 |
+| K2 Llama3-8B `B=1 S=16384` | 0.1403 | 0.4780 | 246.8 | 60.8% | **18.05×** / 61.5× | **20.49×** / 69.8× | 2.44e-04 |
+| K2 Llama3-70B `B=1 S=8192` | 0.0871 | 0.3285 | 199.0 | 49.0% | **40.16×** / 151.4× | **44.39×** / 167.4× | 4.88e-04 |
+| K2 Llama3-8B `B=8 S=4096` | 0.2290 | 0.4803 | **302.8** | **74.6%** | **56.88×** / 119.3× | **54.17×** / 113.6× | 4.88e-04 |
+| K3 Llama3-8B MLP `B=1` | 0.1903 | 0.4465 | 328.1 | 80.8% | **138.93×** / 326.1× | **3.37×** / 7.91× | 0.00e+00 |
+| K3 Llama3-8B MLP `B=8` | 0.2537 | 0.5154 | 247.0 | 60.9% | **120.83×** / 245.4× | **3.50×** / 7.12× | 4.00e-06 |
+| K3 Llama3-70B MLP `B=1` | 0.6319 | 0.9407 | **395.0** | **97.3%** | **260.47×** / 387.8× | **4.05×** / 6.02× | 0.00e+00 |
+| Frontier Paged-FP16 `B=8 S=4096` | 0.4772 | — | **281.6** | **69.9%** | **45.84×** / 63.3× | — | 1.50e-05 |
+| Frontier MXFP4 70B `B=1` | 0.3452 | — | **361.7** | **89.8%** | **3.11×** / 5.03× | — | 0.00e+00 |
 
-| Kernel & Config | Metal Wall (ms) | Metal GPU (ms) | Achieved BW | % STREAM | PyTorch MPS Wall (ms) | Speedup (Wall / GPU) | Max Err (FP64) |
-| :--- | ---: | ---: | ---: | ---: | :--- | ---: | ---: |
-| **K3 W4A16 SwiGLU** · Llama3-70B `B=1` | `0.8760` | `0.6323` | **394.8 GB/s** | **102.4%** | MPS FP16 MLP (`2.9345`) | **3.35×** / `4.64×` | `0.00e+00` |
-| **K3 W4A16 SwiGLU** · Qwen3-32B `B=1` | `0.5314` | `0.3655` | **381.1 GB/s** | **98.9%** | MPS FP16 MLP (`1.8281`) | **3.44×** / `5.00×` | `0.00e+00` |
-| **K3 W4A16 SwiGLU** · Llama3-8B `B=1` | `0.3510` | `0.2188` | `285.3 GB/s` | `74.0%` | MPS FP16 MLP (`0.9512`) | **2.71×** / `4.35×` | `0.00e+00` |
-| **K3 W4A16 SwiGLU** · Llama3-8B `B=4 / B=8` | `0.4514 / 0.6518` | `0.3264 / 0.5145` | `191.6 / 121.8` | `49.7% / 31.6%` | MPS FP16 MLP (`1.0875 / 0.9782`) | **2.41× / 1.50×** Wall | `<= 2.00e-06` |
-| **K2 Split-KV INT8 GQA** · Llama3-8B `B=8, S=4096` | `0.8396` | `0.6796` | `102.0 GB/s` | `26.5%` | MPS FP16 SDPA `enable_gqa` (`15.4718`) | **18.43×** / `22.77×` | `2.44e-04` |
-| **K2 Split-KV INT8 GQA** · Gemma3 `B=4, S=4096, D=256` | `0.4824` | `0.3014` | `113.3 GB/s` | `29.4%` | MPS FP16 SDPA `enable_gqa` (`8.1020`) | **16.79×** / `26.89×` | `1.22e-04` |
-| **K2 Split-KV INT8 GQA** · Llama3-8B `B=1, S=4096` | `0.2283` | `0.0942` | `92.0 GB/s` | `23.9%` | MPS FP16 SDPA `enable_gqa` (`1.9348`) | **8.48×** / `20.53×` | `1.22e-04` |
-| **K1 RMSNorm+RoPE+KV** · Llama3-8B `B=1` | `0.1064` | `0.0075` | `3.1 GB/s` | `0.8%` | MPS Eager (`2.2462`) | **21.11×** / `300.30×` | `1.22e-04` |
-| **K1 RMSNorm+RoPE+KV** · Qwen3/Gemma3 `B=64, D=256` | `0.1750` | `0.0177` | `165.0 GB/s` | `42.8%` | MPS Eager (`2.4351`) | **13.92×** / `137.50×` | `9.77e-04` |
+### 3. End-to-End Multi-Layer Decode: `MetalGraph` vs. Apple MLX `0.32.5`
 
-Full 28-row hardware tables and raw machine-readable artifacts:
-- [`benchmarks/results/roofline_summary.md`](benchmarks/results/roofline_summary.md)
-- [`benchmarks/results/verified_benchmarks.csv`](benchmarks/results/verified_benchmarks.csv)
-- [`benchmarks/results/nvidia_cuda_triton.json`](benchmarks/results/nvidia_cuda_triton.json) & [`benchmarks/results/apple_m4_max_metal.json`](benchmarks/results/apple_m4_max_metal.json)
+We benchmark full transformer decode steps (`S+1` scatter and attend) with bit-identical inputs (`max|Δh_in| == 0.0`) on **Llama-3-8B** (`32` distinct layers, `3.71 GB` weights) and **Qwen-3-32B** (`64` logical layers via an `8`-layer cold ring buffer, `16.58 GB` logical / `2.07 GB` resident weights). `MetalGraph` cuts KV memory **`48.4%`** vs. `FP16` (`8.86 GB` vs. `17.18 GB` on Llama-3-8B `B=8, S=16384`) and pulls ahead sharply at long contexts and batches.
 
----
+| Model & Shape | Metal Wall (ms) | Metal `tok/s` (Wall) | MLX FP16-KV `tok/s` | MLX INT8-KV `tok/s` | Wall vs. MLX FP16 | Wall vs. MLX INT8 |
+|---|---:|---:|---:|---:|---:|---:|
+| Llama3-8B `B=1, S=1024` | 11.05 | 90.5 | 97.8 | 87.8 | 0.93× | **1.03×** |
+| Llama3-8B `B=1, S=16384` | 23.49 | 42.6 | 58.9 | 35.6 | 0.72× | **1.20×** |
+| Llama3-8B `B=4, S=16384` | 28.31 | 141.3 | 95.2 | 44.3 | **1.48×** | **3.19×** |
+| Llama3-8B `B=8, S=8192` | 33.17 | 241.2 | 205.8 | 89.9 | **1.17×** | **2.68×** |
+| Llama3-8B `B=8, S=16384` | 46.69 | **171.3** | 139.7 | 48.2 | **1.23×** | **3.55×** |
+| Qwen3-32B `B=4, S=16384` | 110.41 | 36.2 | 22.4 | 16.2 | **1.62×** | **2.23×** |
+| Qwen3-32B `B=8, S=16384` | 127.45 | **62.8** | 36.0 | 19.4 | **1.75×** | **3.24×** |
 
-## Limitations & Scope
-
-- **Cold-cache methodology & why read-dominant GEMV slightly exceeds copy STREAM:** Every timed iteration flushes caches first (`128 MiB` L2 buffer on T4; `128 MiB` System-Level Cache buffer on M4 Max) so warm-cache artifacts cannot inflate bandwidth. Empirical STREAM copy (`242.1 GB/s` T4, `385.5 GB/s` M4 Max) is measured with the exact same `128 MiB` flush; read-dominant `B=1` W4A16 GEMV slightly exceeds copy STREAM (`100.3%` / `102.4%`) because STREAM copy splits bandwidth 50/50 across reads and writes whereas `B=1` GEMV is >99% read traffic.
-- **SM75 Turing batched `B=4/16` W4A16 tradeoff:** On Tesla T4 (SM75), Triton 3.8 does not lower FP16 `tl.dot` to SM75 WMMA Tensor Cores, so Kernel 3 uses a zero-dot FMA path on SM75. That saturates HBM at `B=1` (`242.8 GB/s = 100.3%` STREAM, `3.73×–10.90×` vs cuBLAS FP16) but becomes compute-limited vs. cuBLAS FP16 Tensor Cores (HMMA) at `B=4` (`0.69×`) and `B=16` (`0.19×`). On SM80+ GPUs (A100/L4/H100), `_w4a16_swiglu_gemm_batched_kernel` automatically dispatches to FP16 Tensor Cores.
-- **PyTorch `2.7.1` MPS GQA SDPA behavior:** All M4 Max Kernel 2 baselines use zero-copy `F.scaled_dot_product_attention(..., enable_gqa=True)`, and all reported speedups are strictly Wall-vs-Wall (`Metal Wall` vs. `torch.mps.synchronize()`). Note that PyTorch `2.7.1` MPS does not fuse `enable_gqa=True` as aggressively as newer PyTorch `2.11+` MPS builds, so the `8.48×–18.43×` M4 Max K2 ratios reflect PyTorch `2.7.1` specifically.
-- **Metal Kernel 2 `D % 4 == 0` guard:** `metal_gqa_decode_int8_kv` enforces `assert D <= 256 and D % 4 == 0` because the cooperative `char4` INT8 KV loader requires 4-byte aligned head dimensions (`D in {64, 128, 192, 256}` are all verified).
-- **FP64 reference verification tolerances:** Every kernel is verified across 24 exhaustive cases (including `D=192`, `seq_len=0`, ragged `seq_lens`, odd `K`/`N`, denormals, all-zeros, and `±1e4` extremes) against `src/inference_kernels/reference.py` (FP64): zero `NaN`/`Inf`, FP16 max abs error `<= 1.95e-3` (K1) / `<= 4.88e-4` (K2) / `<= 2.00e-6` (K3 benchmark shapes; `<= 3e-3 * (max|ref|+1)` across extreme stress shapes), `<= 1` LSB on INT8 quantization half-ties, and bit-exact preservation of untouched KV-cache slots.
+*Honest note:* At `B=1` short-to-medium context on Apple Silicon, Apple MLX's `FP16-KV` path stays `1.07×–1.39×` faster in wall time, while `MetalGraph` wins on `INT8-KV` (`1.03×–3.55×`) and beats both `FP16-KV` and `INT8-KV` at `B=4..8, S=8K..16K` (`1.17×–1.75×` vs. `FP16`, `2.23×–3.55×` vs. `INT8`).
 
 ---
 
-## Verify & Run Locally
-
-Run the full test suite and standalone independent verifier in one command via [`uv`](https://docs.astral.sh/uv/) (auto-compiles `shaders.metallib` + `libmetal_kernels.dylib` on macOS and runs live 24/24 GPU parity when Apple Metal or NVIDIA CUDA is present):
+## Install, Test & Reproduce
 
 ```bash
-uv run --with-editable . --with pytest pytest -v tests/ && uv run --with-editable . python verify_kernels.py
-```
+pip install .               # Core NumPy + bundled Apple Metal 3.1 shaders/runtime
+pip install -e ".[mlx]"     # Add Apple MLX for E2E comparisons
+pip install -e ".[cuda]"    # Add PyTorch + Triton on NVIDIA GPUs
 
-Standard editable installs:
+# 1. Run standalone verifier (24/24 core parity + roofline math + hygiene)
+python3 verify_kernels.py
 
-```bash
-pip install -e .            # Core NumPy FP64 references, roofline math & Apple Metal ctypes runtime
-pip install -e ".[torch]"   # + PyTorch baselines
-pip install -e ".[cuda]"    # + PyTorch & Triton on NVIDIA CUDA hosts
-```
+# 2. Run core (24/24) + frontier (54/54) parity suites
+pytest -v tests/test_parity_metal.py tests/test_frontier_parity.py
 
-Re-run benchmarks or regenerate the CSV, Markdown report, and SVG figures deterministically from the verified JSONs:
-
-```bash
-python3 benchmarks/bench_metal.py             # Apple Silicon Metal vs PyTorch MPS (128 MiB SLC flush)
-python3 benchmarks/bench_cuda_triton.py       # NVIDIA CUDA Triton vs Eager/compile/SDPA/cuBLAS (128 MiB L2 flush)
-python3 benchmarks/export_csv.py
-python3 benchmarks/generate_roofline_report.py
-python3 benchmarks/generate_figures.py
-```
-
-### Repository Map
-
-```text
-exact-decode-kernels/
-├── src/inference_kernels/       # FP64 reference oracle, roofline accounting, Metal & Triton wrappers
-├── triton_kernels/              # Triton K1, K2 (SM80+ TC & SM75 zero-dot), K3 (W4A16 SwiGLU + GEMV)
-├── metal_kernels/               # Metal 3.1 shaders, Objective-C++ C-ABI bridge, build_metal.sh
-├── tests/                       # Cross-platform CPU/roofline tests + 24-case Metal & Triton parity suites
-├── benchmarks/                  # Cold-cache runners, verified JSON/CSV results, report & SVG generators
-├── docs/figures/                # Editorial roofline & speedup SVGs (reproduced deterministically in CI)
-└── verify_kernels.py            # Standalone independent verifier (parity + roofline math + hygiene)
+# 3. Re-run hardware benchmarks
+python3 benchmarks/bench_metal.py
+python3 benchmarks/bench_frontier.py
+python3 benchmarks/bench_e2e_decode.py
+python3 benchmarks/bench_cuda_triton.py
 ```
 
 ---
 
-## License
+## Repository Layout & License
 
-Released under the [MIT License](LICENSE).
+- `src/inference_kernels/`: Exact `FP64` references, roofline byte counters, Metal `ctypes` / `MetalGraph` wrappers, and Triton launchers.
+- `triton_kernels/`: Core `K1–K3` and frontier (`MLA`, `INT4/FP8`, `Paged`, `MXFP4`) Triton kernels.
+- `metal_kernels/`: Native Metal 3.1 shaders (`.metal`), Objective-C++ persistent runtimes (`.mm`), and build scripts.
+- `benchmarks/` & `tests/`: Reproducible hardware suites, raw JSON results, and `78` parity tests.
+- `web/`: Interactive roofline explorer at **[exact-decode-kernels.pages.dev](https://exact-decode-kernels.pages.dev)**.
+
+**Author:** Chimdindu Denalex Orakwue ([ORCID: 0009-0003-9851-042X](https://orcid.org/0009-0003-9851-042X)) · **License:** [MIT](LICENSE).

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { FusionTrafficSection } from './components/FusionTrafficSection.tsx';
-import { GitHubIcon, GridIcon, KernelBrandEmblem } from './components/Icons.tsx';
+import { GitHubIcon, KernelBrandEmblem } from './components/Icons.tsx';
 import { ParityMatrixSection } from './components/ParityMatrixSection.tsx';
+import { ProjectSwitcher } from './components/ProjectSwitcher.tsx';
 import { RooflineWorkbench } from './components/RooflineWorkbench.tsx';
 import { VerifyAndFooter } from './components/VerifyAndFooter.tsx';
 import { GITHUB_REPO_URL, RESEARCH_HUB_URL } from './data/types.ts';
@@ -16,14 +17,20 @@ export function App() {
       <header className="site-header">
         <div className="container header-inner">
           <div className="header-left">
-            <a
-              href="#roofline"
-              className="brand-link"
-              onClick={() => setActiveNav('roofline')}
-            >
-              <KernelBrandEmblem />
-              <span>Exact Decode Kernels</span>
-            </a>
+            <div className="header-brand-group">
+              <a href={RESEARCH_HUB_URL} className="header-hub-link">
+                ← All Research
+              </a>
+              <span className="header-hub-divider" aria-hidden="true" />
+              <a
+                href="#roofline"
+                className="brand-link"
+                onClick={() => setActiveNav('roofline')}
+              >
+                <KernelBrandEmblem />
+                <span>Decode Kernels</span>
+              </a>
+            </div>
 
             <nav className="nav-links" aria-label="Primary navigation">
               <a
@@ -45,7 +52,7 @@ export function App() {
                 className={`nav-link${activeNav === 'parity' ? ' active' : ''}`}
                 onClick={() => setActiveNav('parity')}
               >
-                FP64 Parity
+                Parity
               </a>
               <a
                 href="#verify"
@@ -58,15 +65,7 @@ export function App() {
           </div>
 
           <div className="header-right">
-            <a
-              href={RESEARCH_HUB_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="header-ext"
-            >
-              <GridIcon />
-              <span>Research Hub</span>
-            </a>
+            <ProjectSwitcher currentId="kernels" />
             <a
               href={GITHUB_REPO_URL}
               target="_blank"
@@ -80,27 +79,13 @@ export function App() {
 
           <div className="mobile-header-links">
             <a
-              href="#fusion"
-              className="mobile-nav-link"
-              onClick={() => setActiveNav('fusion')}
-            >
-              Fusion
-            </a>
-            <a
-              href="#parity"
-              className="mobile-nav-link"
-              onClick={() => setActiveNav('parity')}
-            >
-              Parity
-            </a>
-            <a
               href={RESEARCH_HUB_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="mobile-nav-link"
+              className="mobile-hub-link"
+              aria-label="All Research Hub"
             >
-              Hub
+              ← Hub
             </a>
+            <ProjectSwitcher currentId="kernels" compact />
             <a
               href={GITHUB_REPO_URL}
               target="_blank"

@@ -15,3 +15,6 @@ build/
 metal_kernels/shaders.air
 metal_kernels/shaders.metallib
 metal_kernels/libmetal_kernels.dylib
+metal_kernels/shaders_frontier.air
+metal_kernels/shaders_frontier.metallib
+metal_kernels/libmetal_frontier_kernels.dylib

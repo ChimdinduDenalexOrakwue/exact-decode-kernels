@@ -286,10 +286,12 @@ def triton_gqa_decode_int8_kv(
     num_splits: int = 0,
 ) -> torch.Tensor:
     """Fused Split-KV GQA decode attention over INT8 KV cache on NVIDIA GPU."""
-    assert q.is_cuda and k_cache_i8.is_cuda and v_cache_i8.is_cuda
+    if not (q.is_cuda and k_cache_i8.is_cuda and v_cache_i8.is_cuda):
+        raise AssertionError("triton_gqa_decode_int8_kv requires CUDA tensors")
     B, H_q, D = q.shape
     B2, H_kv, max_seq, D2 = k_cache_i8.shape
-    assert B == B2 and D == D2 and H_q % H_kv == 0
+    if not (B == B2 and D == D2 and H_q % H_kv == 0):
+        raise AssertionError(f"Incompatible GQA shapes: q={q.shape}, k_cache_i8={k_cache_i8.shape}")
     group = H_q // H_kv
     scale = (1.0 / math.sqrt(D)) if sm_scale is None else float(sm_scale)
 
