@@ -32,7 +32,7 @@ Recording a 32-layer Llama-3-8B step (`321` ops) into one `MTLCommandBuffer` cut
 
 All timings below come from **Apple M4 Max (Metal 3.1)**. The matching extended Triton files in `triton_kernels/` run **source-level (`ast.parse`) and CPU NumPy unit tests only**. They have **zero CUDA hardware runs**.
 
-- **DeepSeek-V3 Latent Attention (`MLA`, single-layer Metal):** Cuts KV cache size **`56.9×–71.1×`** vs. `FP16` attention. Hits **`4.88 TFLOP/s`** at `H=128, S=8192`. *(Prior 61-layer MLA end-to-end rows were retracted after code audit.)*
+- **DeepSeek-V3 Latent Attention (`MLA`, single-layer Metal):** Cuts KV cache size **`56.9×–71.1×`** vs. `FP16` attention. Hits **`4.88 TFLOP/s`** at `H=128, S=8192`.
 - **INT4 & Bit-Exact OCP FP8-E4M3 KV Attention:** `INT4` cuts KV memory **`3.56×`** (`94.1 GB/s`). Bit-exact `FP8-E4M3` (`256/256` exact codes) reaches **`184.0 GB/s`**.
 - **PagedAttention Block Tables:** Handles ragged physical pages up to **`281.6 GB/s`** (`69.9%` STREAM) in `FP16`. `INT8` reaches **`164.8 GB/s`** (`-45.6%` to `-47.4%` vs. contiguous).
 - **OCP Microscaling FP4 (`MXFP4`):** Decodes `4,060/4,060` normal `E2M1 + E8M0` values bit-exactly. Hits **`361.7 GB/s`** (`89.8%` STREAM) on Llama-3-70B `B=1`.
@@ -87,7 +87,7 @@ We benchmark full decode steps (`S+1` scatter and attend) with bit-identical inp
 | Qwen3-32B `B=4, S=16384` | 110.41 | 36.2 | 22.4 | 16.2 | **1.62×** | **2.23×** |
 | Qwen3-32B `B=8, S=16384` | 127.45 | **62.8** | 36.0 | 19.4 | **1.75×** | **3.24×** |
 
-*Honest limits:* At `B=1` short context on Apple Silicon, MLX `FP16-KV` stays `1.07×–1.39×` faster in wall time. `MetalGraph` still wins on `INT8-KV` (`1.03×–3.55×`) and beats both `FP16-KV` and `INT8-KV` at `B=4..8, S=8K..16K` (`1.17×–1.75×` vs. `FP16`, `2.23×–3.55×` vs. `INT8`). Prior 61-layer DeepSeek-V3 MLA end-to-end rows were retracted. Extended Triton kernels have zero CUDA runs (AST + CPU NumPy tests only).
+*Honest limits:* At `B=1` short context on Apple Silicon, MLX `FP16-KV` stays `1.07×–1.39×` faster in wall time. `MetalGraph` still wins on `INT8-KV` (`1.03×–3.55×`) and beats both `FP16-KV` and `INT8-KV` at `B=4..8, S=8K..16K` (`1.17×–1.75×` vs. `FP16`, `2.23×–3.55×` vs. `INT8`). Multi-layer MLA/MoE decode remains future work (single-layer Metal MLA microbenchmarks only). Extended Triton kernels have zero CUDA runs (AST + CPU NumPy tests only).
 
 ---
 
