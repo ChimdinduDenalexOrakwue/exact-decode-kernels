@@ -5,7 +5,7 @@ import { ParityMatrixSection } from './components/ParityMatrixSection.tsx';
 import { ProjectSwitcher } from './components/ProjectSwitcher.tsx';
 import { RooflineWorkbench } from './components/RooflineWorkbench.tsx';
 import { VerifyAndFooter } from './components/VerifyAndFooter.tsx';
-import { GITHUB_REPO_URL, RESEARCH_HUB_URL } from './data/types.ts';
+import { GITHUB_REPO_URL, PAPER_DOI_URL, RESEARCH_HUB_URL } from './data/types.ts';
 
 type ActiveNav = 'roofline' | 'fusion' | 'parity' | 'verify';
 
@@ -66,6 +66,15 @@ export function App() {
 
           <div className="header-right">
             <ProjectSwitcher currentId="kernels" />
+            <a
+              href={PAPER_DOI_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="header-ext"
+              title="Zenodo Concept DOI 10.5281/zenodo.25245315"
+            >
+              <span>Paper</span>
+            </a>
             <a
               href={GITHUB_REPO_URL}
               target="_blank"

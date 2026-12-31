@@ -199,6 +199,7 @@ export interface KernelsData {
 }
 
 export const RESEARCH_HUB_URL = 'https://denalex-computational-science.pages.dev/';
+export const PAPER_DOI_URL = 'https://doi.org/10.5281/zenodo.25245315';
 export const GITHUB_REPO_URL = 'https://github.com/ChimdinduDenalexOrakwue/exact-decode-kernels';
 export const ORCID_URL = 'https://orcid.org/0009-0003-9851-042X';
 export const CANONICAL_URL = 'https://exact-decode-kernels.pages.dev/';

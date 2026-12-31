@@ -272,6 +272,15 @@ assert.ok(
   indexHtml.includes('https://exact-decode-kernels.pages.dev/og-image.png'),
   'index.html missing og-image.png URL'
 );
+assert.ok(
+  indexHtml.includes('https://doi.org/10.5281/zenodo.25245315'),
+  'index.html missing live Concept DOI https://doi.org/10.5281/zenodo.25245315'
+);
+const typesSrc = fs.readFileSync(path.join(WEB_DIR, 'src/data/types.ts'), 'utf8');
+assert.ok(
+  typesSrc.includes('https://doi.org/10.5281/zenodo.25245315'),
+  'src/data/types.ts missing live Concept DOI https://doi.org/10.5281/zenodo.25245315'
+);
 
 const ldMatch = indexHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
 assert.ok(ldMatch, 'index.html missing application/ld+json');

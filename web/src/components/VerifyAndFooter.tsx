@@ -4,6 +4,7 @@ import {
   formatBytes,
   GITHUB_REPO_URL,
   ORCID_URL,
+  PAPER_DOI_URL,
   type KernelsData,
 } from '../data/types.ts';
 import { CheckIcon, ClipboardIcon, GitHubIcon, OrcidIcon } from './Icons.tsx';
@@ -165,6 +166,16 @@ export function VerifyAndFooter() {
         <div className="container">
           <FooterSuiteNav currentId="kernels" />
           <div className="footer-ants-row">
+            <a
+              href={PAPER_DOI_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="footer-icon-link"
+              title="Zenodo Concept DOI 10.5281/zenodo.25245315"
+            >
+              <span>Paper</span>
+            </a>
+            <span className="footer-vrule" aria-hidden="true" />
             <a
               href={GITHUB_REPO_URL}
               target="_blank"
