@@ -257,6 +257,7 @@ function LogRooflineChart({
   peakBw,
   streamBw,
   peakTflops,
+  peakTflopsLabel,
 }: {
   workloads: WorkloadEntry[];
   selectedId: string;
@@ -264,6 +265,7 @@ function LogRooflineChart({
   peakBw: number;
   streamBw: number;
   peakTflops: number;
+  peakTflopsLabel?: string;
 }) {
   const width = 680;
   const height = 372;
@@ -377,7 +379,7 @@ function LogRooflineChart({
         textAnchor="end"
         className="svg-ref-muted mono"
       >
-        FP16 Roof {peakTflops.toFixed(1)} TFLOP/s · Peak {peakBw.toFixed(0)} GB/s
+        FP16 Roof {peakTflopsLabel ?? `${peakTflops.toFixed(1)} TFLOP/s`} · Peak {peakBw.toFixed(0)} GB/s
       </text>
       <text
         x={toX(2.4)}
@@ -603,7 +605,11 @@ export function RooflineWorkbench() {
                   <InfoTooltip
                     ariaLabel="Hardware specs and cold-cache method"
                     title={`${hw.shortName} Test Method`}
-                    content={`Before every timed run, we flush ${hw.cacheFlushMib} MiB of ${hw.cacheLabel} cache so numbers reflect real main-memory speed. Bandwidth divides the minimum bytes the math needs by the median GPU kernel time. Stack: ${hw.stack}.`}
+                    content={
+                      hw.peakFp32Tflops !== undefined
+                        ? `Before every timed run, we flush ${hw.cacheFlushMib} MiB of ${hw.cacheLabel} cache so numbers reflect main-memory speed. M4 Max dense FP16 peak is ~34.1–36.8 TFLOP/s (ridge ${hw.ridgeFp16FlopPerByte} FLOP/byte), while ${hw.peakFp32Tflops.toFixed(1)} TFLOP/s is FP32 (ridge ${hw.ridgeFp32FlopPerByte}). Stack: ${hw.stack}.`
+                        : `Before every timed run, we flush ${hw.cacheFlushMib} MiB of ${hw.cacheLabel} cache so numbers reflect real main-memory speed. Bandwidth divides the minimum bytes the math needs by the median GPU kernel time. Stack: ${hw.stack}.`
+                    }
                   />
                 </div>
               </div>
@@ -625,6 +631,7 @@ export function RooflineWorkbench() {
                     peakBw={hw.theoreticalPeakBwGbS}
                     streamBw={hw.empiricalStreamCopyBwGbS}
                     peakTflops={hw.peakFp16Tflops}
+                    peakTflopsLabel={hw.peakFp16Label}
                   />
                 )}
               </div>

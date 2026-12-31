@@ -12,7 +12,7 @@ When a language model writes one word at a time, modern GPUs do very little math
 
 Standard eager PyTorch runs dozens of tiny steps back to back. Each step writes data out to main memory and reads it back again, wasting bandwidth and launch time.
 
-**`exact-decode-kernels`** fuses those steps into custom GPU kernels for **NVIDIA CUDA (Triton)** and **Apple Silicon (Metal 3.1)**. Every single shape is checked against exact `FP64` math and timed after flushing `128 MiB` of GPU cache.
+**`exact-decode-kernels`** fuses those steps into custom GPU kernels for **NVIDIA CUDA (Triton)** and **Apple Silicon (Metal 3.1)**. Every hardware-benchmarked shape is checked against exact `FP64` math and timed after flushing `128 MiB` of GPU cache.
 
 ---
 
@@ -26,14 +26,16 @@ Standard eager PyTorch runs dozens of tiny steps back to back. Each step writes 
 
 ### 2. Persistent `MetalGraph` Runtime (Apple Silicon)
 
-Recording a full 32-layer Llama-3-8B step (`321` ops) into one `MTLCommandBuffer` cuts host launch cost from **`3,417 µs/op`** (stateless) and **`121.4 µs/op`** (1 op/buffer) down to **`1.33 µs/op`** at `256` ops/buffer (**`91×`** less launch cost).
+Recording a 32-layer Llama-3-8B step (`321` ops) into one `MTLCommandBuffer` cuts warm dispatch cost sharply. Cost drops from **`121.4 µs/op`** (1 op/buffer) to **`4.78–1.33 µs/op`** (**`25×–91×`** lower warm launch cost). This warm replay path stays separate from the `3.423 ms` 8 MiB host-copy path.
 
-### 3. Frontier 2025/2026 Decode Kernels (Metal 3.1 & Triton)
+### 3. Extended 2025/2026 Decode Kernels (Metal 3.1 Hardware + Triton Source)
 
-- **DeepSeek-V3 Latent Attention (`MLA`):** Cuts KV cache size **`56.9×–71.1×`** vs. standard `FP16` attention, hitting **`4.88 TFLOP/s`** at `H=128, S=8192`.
-- **INT4 & Bit-Exact OCP FP8-E4M3 KV Attention:** `INT4` cuts KV memory **`3.43×`** (`94.1 GB/s`), and bit-exact `FP8-E4M3` (`256/256` exact codes) reaches **`184.0 GB/s`**.
-- **PagedAttention Block Tables:** Handles non-contiguous physical pages with ragged lengths up to **`281.6 GB/s`** (`69.9%` STREAM) in `FP16` and **`164.8 GB/s`** in `INT8`.
-- **OCP Microscaling FP4 (`MXFP4`):** Bit-exact `4,060/4,060` normal `E2M1 + E8M0` decoding reaching **`361.7 GB/s`** (`89.8%` STREAM) on Llama-3-70B `B=1`.
+All timings below come from **Apple M4 Max (Metal 3.1)**. The matching extended Triton files in `triton_kernels/` run **source-level (`ast.parse`) and CPU NumPy unit tests only**. They have **zero CUDA hardware runs**.
+
+- **DeepSeek-V3 Latent Attention (`MLA`, single-layer Metal):** Cuts KV cache size **`56.9×–71.1×`** vs. `FP16` attention. Hits **`4.88 TFLOP/s`** at `H=128, S=8192`. *(Prior 61-layer MLA end-to-end rows were retracted after code audit.)*
+- **INT4 & Bit-Exact OCP FP8-E4M3 KV Attention:** `INT4` cuts KV memory **`3.56×`** (`94.1 GB/s`). Bit-exact `FP8-E4M3` (`256/256` exact codes) reaches **`184.0 GB/s`**.
+- **PagedAttention Block Tables:** Handles ragged physical pages up to **`281.6 GB/s`** (`69.9%` STREAM) in `FP16`. `INT8` reaches **`164.8 GB/s`** (`-45.6%` to `-47.4%` vs. contiguous).
+- **OCP Microscaling FP4 (`MXFP4`):** Decodes `4,060/4,060` normal `E2M1 + E8M0` values bit-exactly. Hits **`361.7 GB/s`** (`89.8%` STREAM) on Llama-3-70B `B=1`.
 
 ---
 
@@ -53,11 +55,11 @@ All runs flush **`128 MiB`** of GPU cache before every timed step, anchor roofli
 | K3 Qwen3-32B MLP `B=1` | 0.6535 | 213.2 | 88.0% | **79.44×** | **6.91×** | **10.90×** | 0.00e+00 |
 | K3 Llama3-70B MLP `B=1` | 2.0949 | 119.2 | 49.2% | **46.02×** | **4.13×** | **5.92×** | 0.00e+00 |
 
-*Note on T4 batched `K3` (`B=4/16`):* On Turing `SM75`, Triton 3.8 uses a zero-dot FMA path that saturates memory at `B=1` (`100.3%` STREAM) yet becomes compute-limited vs. cuBLAS at `B=4/16` (`0.69×`/`0.19×`). On Ampere+ (`SM80+`), `K3` switches to Tensor-Core `tl.dot`.
+*Note on T4 `K3` (`B=1` and `B=4/16`):* At `B=1`, high ratios over FP16 cuBLAS (`10.90×` / `5.92×` vs. `3.76×` roofline) partly reflect 70 W T4 throttling on cuBLAS. At `B=4/16` on `SM75`, Triton's FMA path trails cuBLAS (`0.69×`/`0.19×`). On `SM80+`, `K3` switches to Tensor-Core `tl.dot`.
 
 ### 2. Apple M4 Max (Metal 3.1, 40-Core GPU, STREAM Copy `405.9 GB/s`)
 
-Metal vs. PyTorch MPS speedups compare **wall time vs. wall time** (GPU kernel time shown alongside for transparency).
+M4 Max **FP32** peak is `18.4 TFLOP/s` (`33.7 FLOP/byte` ridge). **FP16** peak is `~34.1–36.8 TFLOP/s` (`~62.4–67.4 FLOP/byte` ridge). Metal vs. PyTorch MPS speedups compare wall time vs. wall time. GPU kernel time appears alongside.
 
 | Kernel & Shape | Metal GPU (ms) | Metal Wall (ms) | Achieved BW (GB/s) | % STREAM | vs. MPS Eager (Wall / GPU) | vs. FP16 Baseline (Wall / GPU) | Max Err |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -68,12 +70,12 @@ Metal vs. PyTorch MPS speedups compare **wall time vs. wall time** (GPU kernel t
 | K3 Llama3-8B MLP `B=1` | 0.1903 | 0.4465 | 328.1 | 80.8% | **138.93×** / 326.1× | **3.37×** / 7.91× | 0.00e+00 |
 | K3 Llama3-8B MLP `B=8` | 0.2537 | 0.5154 | 247.0 | 60.9% | **120.83×** / 245.4× | **3.50×** / 7.12× | 4.00e-06 |
 | K3 Llama3-70B MLP `B=1` | 0.6319 | 0.9407 | **395.0** | **97.3%** | **260.47×** / 387.8× | **4.05×** / 6.02× | 0.00e+00 |
-| Frontier Paged-FP16 `B=8 S=4096` | 0.4772 | — | **281.6** | **69.9%** | **45.84×** / 63.3× | — | 1.50e-05 |
-| Frontier MXFP4 70B `B=1` | 0.3452 | — | **361.7** | **89.8%** | **3.11×** / 5.03× | — | 0.00e+00 |
+| Extended Paged-FP16 `B=8 S=4096` | 0.4772 | — | **281.6** | **69.9%** | **45.84×** / 63.3× | — | 1.50e-05 |
+| Extended MXFP4 70B `B=1` | 0.3452 | — | **361.7** | **89.8%** | **3.11×** / 5.03× | — | 0.00e+00 |
 
 ### 3. End-to-End Multi-Layer Decode: `MetalGraph` vs. Apple MLX `0.32.5`
 
-We benchmark full transformer decode steps (`S+1` scatter and attend) with bit-identical inputs (`max|Δh_in| == 0.0`) on **Llama-3-8B** (`32` distinct layers, `3.71 GB` weights) and **Qwen-3-32B** (`64` logical layers via an `8`-layer cold ring buffer, `16.58 GB` logical / `2.07 GB` resident weights). `MetalGraph` cuts KV memory **`48.4%`** vs. `FP16` (`8.86 GB` vs. `17.18 GB` on Llama-3-8B `B=8, S=16384`) and pulls ahead sharply at long contexts and batches.
+We benchmark full decode steps (`S+1` scatter and attend) with bit-identical inputs (`max|Δh_in| == 0.0`). Tests run on **Llama-3-8B** (`32` layers, `3.71 GB` weights) and **Qwen-3-32B** (`64` logical layers via an `8`-layer ring buffer, `2.07 GB` resident). `MetalGraph` cuts KV memory **`48.4%`** vs. `FP16` (`8.86 GB` vs. `17.18 GB` on Llama-3-8B `B=8, S=16384`). It pulls ahead sharply at long contexts and larger batches.
 
 | Model & Shape | Metal Wall (ms) | Metal `tok/s` (Wall) | MLX FP16-KV `tok/s` | MLX INT8-KV `tok/s` | Wall vs. MLX FP16 | Wall vs. MLX INT8 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -85,7 +87,7 @@ We benchmark full transformer decode steps (`S+1` scatter and attend) with bit-i
 | Qwen3-32B `B=4, S=16384` | 110.41 | 36.2 | 22.4 | 16.2 | **1.62×** | **2.23×** |
 | Qwen3-32B `B=8, S=16384` | 127.45 | **62.8** | 36.0 | 19.4 | **1.75×** | **3.24×** |
 
-*Honest note:* At `B=1` short-to-medium context on Apple Silicon, Apple MLX's `FP16-KV` path stays `1.07×–1.39×` faster in wall time, while `MetalGraph` wins on `INT8-KV` (`1.03×–3.55×`) and beats both `FP16-KV` and `INT8-KV` at `B=4..8, S=8K..16K` (`1.17×–1.75×` vs. `FP16`, `2.23×–3.55×` vs. `INT8`).
+*Honest limits:* At `B=1` short context on Apple Silicon, MLX `FP16-KV` stays `1.07×–1.39×` faster in wall time. `MetalGraph` still wins on `INT8-KV` (`1.03×–3.55×`) and beats both `FP16-KV` and `INT8-KV` at `B=4..8, S=8K..16K` (`1.17×–1.75×` vs. `FP16`, `2.23×–3.55×` vs. `INT8`). Prior 61-layer DeepSeek-V3 MLA end-to-end rows were retracted. Extended Triton kernels have zero CUDA runs (AST + CPU NumPy tests only).
 
 ---
 
@@ -99,7 +101,7 @@ pip install -e ".[cuda]"    # Add PyTorch + Triton on NVIDIA GPUs
 # 1. Run standalone verifier (24/24 core parity + roofline math + hygiene)
 python3 verify_kernels.py
 
-# 2. Run core (24/24) + frontier (54/54) parity suites
+# 2. Run core (24/24) + extended Metal/CPU (54/54) parity suites
 pytest -v tests/test_parity_metal.py tests/test_frontier_parity.py
 
 # 3. Re-run hardware benchmarks
@@ -114,7 +116,7 @@ python3 benchmarks/bench_cuda_triton.py
 ## Repository Layout & License
 
 - `src/inference_kernels/`: Exact `FP64` references, roofline byte counters, Metal `ctypes` / `MetalGraph` wrappers, and Triton launchers.
-- `triton_kernels/`: Core `K1–K3` and frontier (`MLA`, `INT4/FP8`, `Paged`, `MXFP4`) Triton kernels.
+- `triton_kernels/`: Core `K1–K3` (CUDA-benchmarked on Tesla T4) and extended (`MLA`, `INT4/FP8`, `Paged`, `MXFP4`) Triton sources (AST + CPU NumPy tests only; zero CUDA runs).
 - `metal_kernels/`: Native Metal 3.1 shaders (`.metal`), Objective-C++ persistent runtimes (`.mm`), and build scripts.
 - `benchmarks/` & `tests/`: Reproducible hardware suites, raw JSON results, and `78` parity tests.
 - `web/`: Interactive roofline explorer at **[exact-decode-kernels.pages.dev](https://exact-decode-kernels.pages.dev)**.

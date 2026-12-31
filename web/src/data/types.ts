@@ -52,6 +52,10 @@ export interface HardwareDataset {
   theoreticalPeakBwGbS: number;
   empiricalStreamCopyBwGbS: number;
   peakFp16Tflops: number;
+  peakFp32Tflops?: number;
+  peakFp16Label?: string;
+  ridgeFp16FlopPerByte?: string;
+  ridgeFp32FlopPerByte?: number;
   cacheFlushMib: number;
   cacheLabel: string;
   l2OrSlcMb: number;

@@ -56,6 +56,15 @@ approxEq(data.hardware.m4max.theoreticalPeakBwGbS, metal.hardware.theoretical_pe
 approxEq(data.hardware.m4max.empiricalStreamCopyBwGbS, metal.hardware.empirical_stream_copy_bw_gb_s, 1e-6, 'M4 Max STREAM copy BW');
 approxEq(data.hardware.m4max.theoreticalPeakBwGbS, 546.0, 1e-6);
 approxEq(data.hardware.m4max.empiricalStreamCopyBwGbS, 405.87, 1e-6);
+assert.ok(
+  data.hardware.m4max.peakFp16Tflops >= 34.1 && data.hardware.m4max.peakFp16Tflops <= 36.8,
+  `M4 Max FP16 peak must lie in 34.1..36.8 TFLOP/s (got ${data.hardware.m4max.peakFp16Tflops})`
+);
+approxEq(data.hardware.m4max.peakFp32Tflops, 18.4, 1e-6, 'M4 Max FP32 peak must be 18.4 TFLOP/s');
+assert.ok(
+  data.hardware.m4max.peakFp16Label.includes('34.1–36.8') && data.hardware.m4max.peakFp16Label.includes('18.4 FP32'),
+  'M4 Max FP16 roof label must clarify ~34.1–36.8 TFLOP/s FP16 vs 18.4 FP32'
+);
 approxEq(data.summary.m4PeakGbS, 395.04, 1e-6, 'M4 Max best W4A16 BW (395.04 -> 395.0 GB/s)');
 approxEq(data.summary.m4PeakPctStream, 97.33, 1e-6, 'M4 Max best % STREAM (97.33 -> 97.3%)');
 
@@ -218,6 +227,10 @@ const forbidden = [
   { re: /\bSlide below\b/i, label: 'UI self-narration ("Slide below")' },
   { re: /each sit in their own tab/i, label: 'UI self-narration' },
   { re: /research-index-4t5\.pages\.dev/i, label: 'legacy Research Hub URL (must use denalex-computational-science.pages.dev)' },
+  { re: /DeepSeek/i, label: 'retracted DeepSeek-V3 MLA 61L baseline claim' },
+  { re: /\bMLA\b/, label: 'retracted MLA 61L baseline claim' },
+  { re: /754[×x]/i, label: 'retracted strawman 754x dispatch claim' },
+  { re: /FP16 Roof 18\.4/i, label: 'incorrect M4 Max FP16 roof 18.4 TFLOP/s (18.4 is FP32)' },
 ];
 
 for (const file of srcFiles) {
