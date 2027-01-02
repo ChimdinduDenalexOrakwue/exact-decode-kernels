@@ -533,8 +533,8 @@ export function RooflineWorkbench() {
         <VideoExplainer
           slug="gpu_serving_kernels"
           title="Why Modern GPUs Spend Most of Their Time Waiting for Memory"
-          durationLabel="2:42"
-          version="9d82aa55"
+          durationLabel="2:46"
+          version="198f7881"
         />
 
         {/* Main Hardware Roofline & Bandwidth Workbench Card */}

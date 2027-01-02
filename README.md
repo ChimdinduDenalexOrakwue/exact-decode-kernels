@@ -1,10 +1,11 @@
 # Exact GPU Decode Kernels (`exact-decode-kernels`)
 
 [![Live Explorer](https://img.shields.io/badge/Live_Explorer-exact--decode--kernels.pages.dev-16735B)](https://exact-decode-kernels.pages.dev)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25245315.svg)](https://doi.org/10.5281/zenodo.25245315)
 [![CI](https://github.com/ChimdinduDenalexOrakwue/exact-decode-kernels/actions/workflows/ci.yml/badge.svg)](https://github.com/ChimdinduDenalexOrakwue/exact-decode-kernels/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> **Try the roofline explorer in your browser:** **[exact-decode-kernels.pages.dev](https://exact-decode-kernels.pages.dev)**.
+> **Try the roofline explorer in your browser:** **[exact-decode-kernels.pages.dev](https://exact-decode-kernels.pages.dev)** · **Preprint (Zenodo Concept DOI):** **[`10.5281/zenodo.25245315`](https://doi.org/10.5281/zenodo.25245315)**.
 
 ## Why GPU Decoding Spends Most of Its Time Waiting
 
@@ -110,6 +111,12 @@ python3 benchmarks/bench_frontier.py
 python3 benchmarks/bench_e2e_decode.py
 python3 benchmarks/bench_cuda_triton.py
 ```
+
+---
+
+## Citation
+
+> Chimdindu Denalex Orakwue (2026). *Feeding the GPU: Fused Memory-Bound Decode Kernels for Unified-Memory Apple Silicon*. Zenodo. https://doi.org/10.5281/zenodo.25245315
 
 ---
 
